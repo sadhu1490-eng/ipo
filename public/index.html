@@ -61,7 +61,6 @@
       align-items: center;
     }
 
-    /* Auth Badge / Bar */
     .auth-badge {
       display: inline-flex;
       align-items: center;
@@ -82,7 +81,6 @@
       border: 1px solid #cbd5e1;
     }
 
-    /* Navigation Tabs */
     .nav-tabs {
       display: flex;
       gap: 8px;
@@ -172,7 +170,6 @@
       color: #fff;
     }
 
-    /* Summary Cards */
     .summary-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -201,7 +198,6 @@
       font-weight: 700;
     }
 
-    /* Form Section */
     .form-card {
       margin-bottom: 24px;
     }
@@ -268,7 +264,6 @@
       cursor: pointer;
     }
 
-    /* Controls & Search */
     .table-controls {
       display: flex;
       justify-content: space-between;
@@ -297,7 +292,6 @@
       max-width: 100%;
     }
 
-    /* Table */
     .table-wrapper {
       overflow-x: auto;
       background: var(--card);
@@ -343,66 +337,17 @@
       font-weight: 600;
     }
 
-    .badge-active {
-      background: #fef3c7;
-      color: #92400e;
-    }
-
-    .badge-cleared {
-      background: #dcfce7;
-      color: #166534;
-    }
-
-    .badge-frozen {
-      background: #e2e8f0;
-      color: #475569;
-      border: 1px solid #cbd5e1;
-    }
-
-    .badge-lender {
-      background: #e0e7ff;
-      color: #3730a3;
-    }
-
-    .badge-internal {
-      background: #f3e8ff;
-      color: #6b21a8;
-      border: 1px solid #d8b4fe;
-    }
-
-    .badge-pay {
-      background: #f1f5f9;
-      color: #475569;
-      border: 1px solid #cbd5e1;
-    }
-
-    .badge-outflow {
-      background: #fee2e2;
-      color: #991b1b;
-    }
-
-    .badge-inflow {
-      background: #dcfce7;
-      color: #166534;
-    }
-
-    .badge-received {
-      background: #dcfce7;
-      color: #166534;
-      border: 1px solid #bbf7d0;
-    }
-
-    .badge-pending-profit {
-      background: #fef9c3;
-      color: #854d0e;
-      border: 1px solid #fde047;
-    }
-
-    .badge-deleted {
-      background: #fee2e2;
-      color: #b91c1c;
-      border: 1px solid #fca5a5;
-    }
+    .badge-active { background: #fef3c7; color: #92400e; }
+    .badge-cleared { background: #dcfce7; color: #166534; }
+    .badge-frozen { background: #e2e8f0; color: #475569; border: 1px solid #cbd5e1; }
+    .badge-lender { background: #e0e7ff; color: #3730a3; }
+    .badge-internal { background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; }
+    .badge-pay { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .badge-outflow { background: #fee2e2; color: #991b1b; }
+    .badge-inflow { background: #dcfce7; color: #166534; }
+    .badge-received { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .badge-pending-profit { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+    .badge-deleted { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
 
     .pan-code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -418,6 +363,7 @@
       display: flex;
       gap: 6px;
       align-items: center;
+      flex-wrap: wrap;
     }
 
     .proof-thumb {
@@ -429,7 +375,6 @@
       cursor: pointer;
     }
 
-    /* Modal */
     .modal {
       display: none;
       position: fixed;
@@ -522,7 +467,6 @@
       </div>
     </header>
 
-    <!-- Navigation Tabs -->
     <div class="nav-tabs">
       <button class="nav-tab active" id="tab-ledger" onclick="switchPage('ledger')">Loan Ledger</button>
       <button class="nav-tab" id="tab-profit-details" onclick="switchPage('profit-details')">Profit Details</button>
@@ -532,6 +476,7 @@
       <button class="nav-tab" id="tab-deleted-logs" onclick="switchPage('deleted-logs')">Deleted Entry Logs</button>
       <button class="nav-tab" id="tab-borrowers" onclick="switchPage('borrowers')">Borrower Details</button>
       <button class="nav-tab" id="tab-lenders" onclick="switchPage('lenders')">Lender Details</button>
+      <button class="nav-tab" id="tab-repayment-approvals" onclick="switchPage('repayment-approvals')">Repayment Approvals</button>
       <button class="nav-tab" id="tab-users" onclick="switchPage('users')">User Management</button>
     </div>
 
@@ -556,7 +501,6 @@
         </div>
       </div>
 
-      <!-- Add New Loan Form -->
       <div class="card form-card">
         <h2>Add New Loan Entry (Disbursement)</h2>
         <form id="loanForm" class="form-grid">
@@ -584,7 +528,6 @@
             <label>Principal Amount (₹) *</label>
             <input type="number" id="principal" min="0" step="any" placeholder="5000" required />
           </div>
-
           <div class="form-group">
             <label>Payment Method *</label>
             <select id="paymentMethod" required>
@@ -841,14 +784,12 @@
         View individual reports filtered by Lender or Borrower, or examine the Consolidated financial overview for your entire group lending pool.
       </div>
 
-      <!-- Report Type Selector Tabs -->
       <div style="display: flex; gap: 10px; margin-bottom: 20px;">
         <button class="btn-primary" id="repTabLender" onclick="switchReportSubTab('lender')">Lender Report</button>
         <button class="btn-secondary" id="repTabBorrower" onclick="switchReportSubTab('borrower')">Borrower Report</button>
         <button class="btn-secondary" id="repTabConsolidated" onclick="switchReportSubTab('consolidated')">Consolidated Report</button>
       </div>
 
-      <!-- Lender Report Section -->
       <div id="subRepLender" class="sub-report-section">
         <div class="card form-card">
           <h2>Select Lender</h2>
@@ -903,7 +844,6 @@
         </div>
       </div>
 
-      <!-- Borrower Report Section -->
       <div id="subRepBorrower" class="sub-report-section" style="display: none;">
         <div class="card form-card">
           <h2>Select Borrower</h2>
@@ -956,7 +896,6 @@
         </div>
       </div>
 
-      <!-- Consolidated Report Section -->
       <div id="subRepConsolidated" class="sub-report-section" style="display: none;">
         <div class="summary-grid">
           <div class="card">
@@ -1013,6 +952,7 @@
             <option value="ALL">All Transactions</option>
             <option value="OUTFLOW">Outflows (Money Lent)</option>
             <option value="INFLOW">Inflows (Repayments & Profits)</option>
+            <option value="REPAYMENT_REQUEST">Repayment Requests (Borrower)</option>
           </select>
         </div>
       </div>
@@ -1073,7 +1013,7 @@
     <!-- ==================== PAGE 7: BORROWER DETAILS ==================== -->
     <div id="page-borrowers" class="page-section">
       <div class="helper-banner">
-        Register all external borrowers here once (Name, PAN, Contact, and Address). Entries are <strong>Frozen by default</strong>; Admin must unfreeze to delete.
+        Register all external borrowers here once. When you add a borrower, a login account is automatically created with a default password. The borrower will have <strong>Transaction User</strong> access — they can see assigned loans and submit repayment requests.
       </div>
 
       <div class="card form-card">
@@ -1096,7 +1036,7 @@
             <input type="text" id="bAddress" placeholder="e.g., Flat 101, Shanti Nagar, Ahmedabad" />
           </div>
           <div class="form-group">
-            <button type="submit" class="btn-primary admin-action-btn" style="width: 100%;">+ Save Borrower</button>
+            <button type="submit" class="btn-primary admin-action-btn" style="width: 100%;">+ Save Borrower & Create Login</button>
           </div>
         </form>
       </div>
@@ -1160,7 +1100,6 @@
               <th>Lender Name</th>
               <th>Contact</th>
               <th>Active Loans</th>
-              
               <th>Total Amount Lent</th>
               <th>Total Profit Earned</th>
               <th>Total Repaid</th>
@@ -1177,7 +1116,7 @@
     <!-- ==================== PAGE 9: USER MANAGEMENT ==================== -->
     <div id="page-users" class="page-section">
       <div class="helper-banner">
-        Create Admin accounts or Transaction Users. Transaction Users can only view transactions assigned to them by Admin.
+        Create Admin accounts or Transaction Users. Transaction Users can only view transactions assigned to them by Admin. Borrower accounts are created automatically when you add a borrower — you can reset their password here if they forget it.
       </div>
 
       <div class="card form-card">
@@ -1188,7 +1127,7 @@
             <input type="text" id="newUsername" placeholder="e.g., john_doe" required />
           </div>
           <div class="form-group">
-            <label>Password *</label>
+            <label>Password * (min 8 characters)</label>
             <input type="password" id="newPassword" placeholder="Enter user password" required />
           </div>
           <div class="form-group">
@@ -1220,6 +1159,25 @@
         </table>
       </div>
     </div>
+
+    <!-- ==================== PAGE 10: REPAYMENT APPROVALS ==================== -->
+    <div id="page-repayment-approvals" class="page-section">
+      <div class="helper-banner">
+        Review repayment requests submitted by borrower users. <strong>Approve</strong> to add to the loan ledger and reduce the balance. <strong>Reject</strong> to mark as rejected (borrower can re-submit).
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Submitted</th><th>Borrower</th><th>Lender</th>
+              <th>Amount</th><th>Paid On</th><th>Method</th><th>Proof</th>
+              <th>Notes</th><th>Status</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="repaymentApprovalsBody"></tbody>
+        </table>
+      </div>
+    </div>
   </div>
 
   <!-- Admin Login Modal -->
@@ -1242,7 +1200,6 @@
     </div>
   </div>
 
-  <!-- Modals for Returns & Deletions -->
   <div class="modal" id="updateModal">
     <div class="modal-content">
       <h3 id="modalTitle">Record Return / Payment</h3>
@@ -1369,6 +1326,46 @@
     </div>
   </div>
 
+  <div class="modal" id="repayModal">
+    <div class="modal-content">
+      <h3>Submit Repayment for Approval</h3>
+      <input type="hidden" id="repayLoanId" />
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label>Amount (₹) *</label>
+        <input type="number" id="repayAmount" min="0" step="any" required placeholder="Enter amount paid" />
+      </div>
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label>Payment Date *</label>
+        <input type="date" id="repayDate" required />
+      </div>
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label>Payment Time *</label>
+        <input type="time" id="repayTime" required />
+      </div>
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label>Payment Method *</label>
+        <select id="repayMethod">
+          <option value="UPI">UPI / GPay / PhonePe</option>
+          <option value="Bank Transfer">Bank Transfer (IMPS/NEFT)</option>
+          <option value="Cash">Cash</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label>Payment Proof (Screenshot) *</label>
+        <input type="file" id="repayProof" accept="image/*" required />
+      </div>
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label>Notes / Remarks</label>
+        <input type="text" id="repayNotes" placeholder="e.g., Monthly installment" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeRepayModal()">Cancel</button>
+        <button class="btn-primary" onclick="submitRepayment()">Submit for Admin Approval</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal" id="imageModal">
     <div class="modal-content" style="max-width: 500px; text-align: center;">
       <h3>Transaction Proof Screenshot</h3>
@@ -1386,7 +1383,6 @@
     document.getElementById("internalDate").valueAsDate = new Date();
     document.getElementById("spDate").valueAsDate = new Date();
 
-    // Data is loaded from the authenticated Node.js API; no financial data is stored in browser localStorage.
     let records = [], smallProfits = [], internalRecords = [], lenders = [], borrowers = [], transactionLogs = [], deletedLogs = [], users = [];
     let currentUser = { username: "Guest", role: "GUEST", id: null };
     let isAdmin = false;
@@ -1412,7 +1408,6 @@
         const wrapper=el.closest('.admin-assignment'); if(wrapper) wrapper.style.display=isAdmin?'block':'none';
       });
     }
-    // Ensure legacy records default to isFrozen: true if undefined
     records.forEach(r => { if (r.isFrozen === undefined) r.isFrozen = true; });
     smallProfits.forEach(sp => { if (sp.isFrozen === undefined) sp.isFrozen = true; });
     internalRecords.forEach(ir => { if (ir.isFrozen === undefined) ir.isFrozen = true; });
@@ -1454,6 +1449,20 @@
         }
       });
 
+      // Show/hide admin-only tabs
+      const adminOnlyTabs = ['tab-users', 'tab-repayment-approvals'];
+      adminOnlyTabs.forEach(id => {
+        const tab = document.getElementById(id);
+        if (tab) tab.style.display = isAdmin ? '' : 'none';
+      });
+      // If non-admin is on an admin-only page, bounce to ledger
+      if (!isAdmin) {
+        const active = document.querySelector('.page-section.active');
+        if (active && (active.id === 'page-users' || active.id === 'page-repayment-approvals')) {
+          switchPage('ledger');
+        }
+      }
+
       renderTable();
       renderProfitDetailsPage();
       renderInternalTable();
@@ -1463,6 +1472,7 @@
       renderDeletedLogsPage();
       renderUsersPage();
       populateReportDropdowns();
+      if (isAdmin) renderRepaymentApprovalsPage();
     }
 
     function handleAuthClick() {
@@ -1505,6 +1515,7 @@
       else if (page === "logs") renderLogsPage();
       else if (page === "deleted-logs") renderDeletedLogsPage();
       else if (page === "users") renderUsersPage();
+      else if (page === "repayment-approvals") renderRepaymentApprovalsPage();
       else if (page === "reports") { populateReportDropdowns(); renderLenderReport(); }
       else if (page === "internal") { populateInternalDropdowns(); renderInternalTable(); }
       else if (page === "profit-details") { populateSmallProfitDropdowns(); renderProfitDetailsPage(); }
@@ -1529,6 +1540,7 @@
         .catch(e=>alert('Could not save to database: '+e.message));
       populateDropdowns(); populateInternalDropdowns(); populateSmallProfitDropdowns(); populateReportDropdowns(); populateAssignmentDropdowns();
       renderTable(); renderProfitDetailsPage(); renderInternalTable(); renderLendersPage(); renderBorrowersPage(); renderLogsPage(); renderDeletedLogsPage(); renderUsersPage();
+      if (isAdmin) renderRepaymentApprovalsPage();
     }
 
     function getLoanSmallProfitsTotal(loanId) {
@@ -1778,9 +1790,15 @@
       const b = borrowers.find((item) => item.name === selectedName);
       document.getElementById("contact").value = b ? b.phone || "" : "";
       document.getElementById("panCard").value = b ? b.pan || "" : "";
+
+      // Auto-select the borrower's linked user for assignment
+      const userSelect = document.getElementById("loanAssignedUser");
+      if (b && b.linkedUsername) {
+        const linkedUser = users.find(u => u.username === b.linkedUsername && u.role === 'TRANSACTION_USER' && !u.isFrozen);
+        if (linkedUser) userSelect.value = linkedUser.id;
+      }
     }
 
-    // Form Submissions
     document.getElementById("smallProfitForm").addEventListener("submit", function (e) {
       e.preventDefault();
       if (!isAdmin) return alert("Admin privileges required.");
@@ -1908,25 +1926,61 @@
 
       saveData();
       document.getElementById("loanForm").reset();
-      
       document.getElementById("dateGiven").valueAsDate = new Date();
     }
 
-    document.getElementById("borrowerForm").addEventListener("submit", function (e) {
+    document.getElementById("borrowerForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       if (!isAdmin) return alert("Admin privileges required.");
       const name = document.getElementById("bName").value.trim();
       if (borrowers.some((b) => b.name.toLowerCase() === name.toLowerCase())) return alert("Borrower already exists.");
-      borrowers.push({
-        id: Date.now(),
-        name,
-        pan: document.getElementById("bPan").value.trim().toUpperCase(),
-        phone: document.getElementById("bPhone").value.trim(),
-        address: document.getElementById("bAddress").value.trim(),
-        isFrozen: true
-      });
-      saveData();
-      this.reset();
+
+      const pan = document.getElementById("bPan").value.trim().toUpperCase();
+      const phone = document.getElementById("bPhone").value.trim();
+      const address = document.getElementById("bAddress").value.trim();
+
+      // Generate a unique username from the borrower name
+      let baseUsername = name.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 20);
+      if (baseUsername.length < 3) baseUsername = 'borrower' + String(Date.now()).slice(-6);
+      const existingUsernames = users.map(u => u.username.toLowerCase());
+      let username = baseUsername, counter = 1;
+      while (existingUsernames.includes(username)) { username = baseUsername + counter++; }
+
+      // Generate default password
+      const firstName = name.split(/\s+/)[0].replace(/[^a-zA-Z]/g, '') || 'User';
+      const year = new Date().getFullYear();
+      let defaultPassword = `${firstName}@${year}`;
+      if (defaultPassword.length < 8) defaultPassword = `Welcome@${year}`;
+
+      try {
+        const created = await api('/api/users', {
+          method: 'POST',
+          body: JSON.stringify({ username, password: defaultPassword, role: 'TRANSACTION_USER' })
+        });
+
+        borrowers.push({
+          id: Date.now(),
+          name, pan, phone, address,
+          isFrozen: true,
+          linkedUsername: username
+        });
+
+        users = await api('/api/users');
+        saveData();
+        populateAssignmentDropdowns();
+        this.reset();
+
+        alert(
+          `✓ Borrower "${name}" added successfully.\n\n` +
+          `User account created for this borrower:\n` +
+          `Username: ${username}\n` +
+          `Password: ${defaultPassword}\n\n` +
+          `Share these credentials with the borrower. They can log in and see their assigned loans.\n\n` +
+          `(You can reset the password later from User Management.)`
+        );
+      } catch (err) {
+        alert('Could not create user account: ' + err.message);
+      }
     });
 
     document.getElementById("lenderForm").addEventListener("submit", function (e) {
@@ -1938,12 +1992,10 @@
         id: Date.now(),
         name,
         phone: document.getElementById("lenderPhone").value.trim(),
-        
         isFrozen: true
       });
       saveData();
       this.reset();
-      
     });
 
     document.getElementById("userForm").addEventListener("submit", async function (e) {
@@ -2013,7 +2065,6 @@
       document.getElementById("internalDate").valueAsDate = new Date();
     }
 
-    // ==================== RENDER FUNCTIONS ====================
     function renderTable() {
       const tbody = document.getElementById("ledgerBody");
       const search = document.getElementById("searchInput").value.toLowerCase();
@@ -2052,6 +2103,8 @@
         if (isFrozen) tr.classList.add("row-frozen");
 
         const canDelete = isAdmin && !isFrozen;
+        const isTransactionUser = currentUser.role === 'TRANSACTION_USER';
+        const canRepay = isTransactionUser && balance > 0;
 
         tr.innerHTML = `
           <td>${records.indexOf(rec) + 1}</td>
@@ -2071,9 +2124,12 @@
           <td style="color: ${balance > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight: bold;">₹${balance.toLocaleString()}</td>
           <td><span class="badge ${isFrozen ? 'badge-frozen' : (isCleared ? 'badge-cleared' : 'badge-active')}">${isFrozen ? 'Frozen' : (isCleared ? 'Cleared' : 'Active')}</span></td>
           <td class="actions-cell">
-            <button class="btn-success btn-sm" onclick="openModal(${rec.id})" ${!isAdmin ? 'disabled' : ''}>+ Return</button>
-            <button class="btn-warning btn-sm" onclick="toggleFreeze('EXTERNAL', ${rec.id})" ${!isAdmin ? 'disabled' : ''}>${isFrozen ? 'Unfreeze' : 'Freeze'}</button>
-            <button class="btn-danger btn-sm" onclick="promptDelete(${rec.id}, 'EXTERNAL')" ${!canDelete ? 'disabled' : ''} title="${isFrozen ? 'Unfreeze first to delete' : 'Delete entry'}">Delete</button>
+            ${isAdmin ? `
+              <button class="btn-success btn-sm" onclick="openModal(${rec.id})">+ Return</button>
+              <button class="btn-warning btn-sm" onclick="toggleFreeze('EXTERNAL', ${rec.id})">${isFrozen ? 'Unfreeze' : 'Freeze'}</button>
+              <button class="btn-danger btn-sm" onclick="promptDelete(${rec.id}, 'EXTERNAL')" ${!canDelete ? 'disabled' : ''} title="${isFrozen ? 'Unfreeze first to delete' : 'Delete entry'}">Delete</button>
+            ` : ''}
+            ${canRepay ? `<button class="btn-primary btn-sm" onclick="openRepayModal(${rec.id})">💸 Repay</button>` : ''}
           </td>
         `;
         tbody.appendChild(tr);
@@ -2182,7 +2238,7 @@
 
         tr.innerHTML = `
           <td>${idx + 1}</td>
-          <td><strong>${b.name}</strong></td>
+          <td><strong>${b.name}</strong>${b.linkedUsername ? `<br><small style="color: var(--primary);">👤 ${b.linkedUsername}</small>` : ''}</td>
           <td>${b.pan ? `<span class="pan-code">${b.pan}</span>` : "-"}</td>
           <td>${b.phone || "-"}</td>
           <td>${b.address || "-"}</td>
@@ -2224,7 +2280,6 @@
           <td><strong>${l.name}</strong></td>
           <td>${l.phone || "-"}</td>
           <td>${activeCount}</td>
-          
           <td>₹${totalLent.toLocaleString()}</td>
           <td style="color: var(--primary);">₹${totalProfit.toLocaleString()}</td>
           <td style="color: var(--success);">₹${totalRepaid.toLocaleString()}</td>
@@ -2255,6 +2310,7 @@
           <td><span class="badge ${u.role === 'ADMIN' ? 'badge-cleared' : 'badge-pay'}">${u.role}</span></td>
           <td><span class="badge ${isFrozen ? 'badge-frozen' : 'badge-active'}">${isFrozen ? 'Frozen' : 'Unfrozen'}</span></td>
           <td class="actions-cell">
+            <button class="btn-primary btn-sm" onclick="resetUserPassword(${u.id}, '${u.username}')" ${!isAdmin ? 'disabled' : ''}>Reset Password</button>
             <button class="btn-warning btn-sm" onclick="toggleFreeze('USER', ${u.id})" ${!isAdmin ? 'disabled' : ''}>${isFrozen ? 'Unfreeze' : 'Freeze'}</button>
             <button class="btn-danger btn-sm" onclick="promptDelete(${u.id}, 'USER')" ${!canDelete ? 'disabled' : ''} title="${u.username === 'admin' ? 'Cannot delete default admin' : (isFrozen ? 'Unfreeze first' : 'Delete user')}">Delete</button>
           </td>
@@ -2273,11 +2329,15 @@
         if (typeFilter !== "ALL" && l.type !== typeFilter) return;
         if (!l.lender.toLowerCase().includes(search) && !l.borrower.toLowerCase().includes(search) && !(l.notes || "").toLowerCase().includes(search)) return;
 
+        const statusBadge = l.type === "REPAYMENT_REQUEST"
+          ? `<span class="badge ${l.status === 'APPROVED' ? 'badge-cleared' : l.status === 'REJECTED' ? 'badge-deleted' : 'badge-pending-profit'}">${l.status}</span>`
+          : `<span class="badge ${l.type === 'OUTFLOW' ? 'badge-outflow' : 'badge-inflow'}">${l.type}</span>`;
+
         tbody.innerHTML += `
           <tr>
             <td>${idx + 1}</td>
             <td>${l.timestamp}</td>
-            <td><span class="badge ${l.type === 'OUTFLOW' ? 'badge-outflow' : 'badge-inflow'}">${l.type}</span></td>
+            <td>${statusBadge}</td>
             <td>${l.lender}</td>
             <td>${l.borrower}</td>
             <td>${l.category}</td>
@@ -2324,6 +2384,178 @@
           </tr>
         `;
       });
+    }
+
+    // ==================== REPAYMENT APPROVALS (ADMIN) ====================
+    function renderRepaymentApprovalsPage() {
+      const tbody = document.getElementById("repaymentApprovalsBody");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+
+      const requests = transactionLogs.filter(t => t.type === "REPAYMENT_REQUEST");
+
+      if (requests.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; color: var(--muted); padding: 24px;">No repayment requests yet. Borrower users will appear here once they submit repayments.</td></tr>`;
+        return;
+      }
+
+      const sorted = [...requests].sort((a, b) => (b.submittedAt || "").localeCompare(a.submittedAt || ""));
+
+      sorted.forEach((t, idx) => {
+        const proofHtml = t.proof ? `<img src="${t.proof}" class="proof-thumb" onclick="openImageModal('${t.proof}')" />` : "-";
+        const statusClass = t.status === "APPROVED" ? "badge-cleared" : t.status === "REJECTED" ? "badge-deleted" : "badge-pending-profit";
+        const submitted = t.submittedAt ? new Date(t.submittedAt).toLocaleString("en-IN") : "-";
+
+        const tr = document.createElement("tr");
+        if (t.status === "PENDING") tr.classList.add("row-frozen");
+
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td>${submitted}<br><small style="color: var(--muted);">by ${t.submittedBy || "-"}</small></td>
+          <td><strong>${t.borrower}</strong></td>
+          <td><span class="badge badge-lender">${t.lender}</span></td>
+          <td style="font-weight: 600;">₹${(t.total || 0).toLocaleString()}</td>
+          <td>${t.timestamp}</td>
+          <td><span class="badge badge-pay">${t.method}</span></td>
+          <td>${proofHtml}</td>
+          <td style="max-width: 220px; white-space: normal;">${t.notes || "-"}</td>
+          <td><span class="badge ${statusClass}">${t.status}</span></td>
+          <td class="actions-cell">
+            ${t.status === "PENDING" ? `
+              <button class="btn-success btn-sm" onclick="approveRepayment(${t.id})">✓ Approve</button>
+              <button class="btn-danger btn-sm" onclick="rejectRepayment(${t.id})">✗ Reject</button>
+            ` : `<span style="color: var(--muted); font-size: 0.8rem;">${t.status === "APPROVED" ? "Approved" : "Rejected"}</span>`}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function approveRepayment(transactionId) {
+      if (!isAdmin) return alert("Admin privileges required.");
+      const t = transactionLogs.find(x => x.id === transactionId);
+      if (!t || t.status !== "PENDING") return alert("This request is not pending.");
+      const loan = records.find(r => r.id === t.loanId);
+      if (!loan) return alert("Linked loan no longer exists. Cannot approve.");
+      const amt = Number(t.total || 0);
+      if (!amt || amt <= 0) return alert("Invalid amount in request.");
+      if (!confirm(`Approve ₹${amt.toLocaleString()} repayment from ${t.borrower}?\n\nThis will reduce the loan balance and log an INFLOW.`)) return;
+
+      loan.repaid += amt;
+      t.status = "APPROVED";
+      t.approvedAt = new Date().toISOString();
+      t.approvedBy = currentUser.username;
+
+      transactionLogs.unshift({
+        id: Date.now(),
+        loanId: t.loanId,
+        timestamp: t.timestamp,
+        type: "INFLOW",
+        lender: t.lender,
+        borrower: t.borrower,
+        category: "Repayment (Approved)",
+        method: t.method,
+        principal: amt,
+        profit: 0,
+        total: amt,
+        notes: `Approved repayment #${t.id}. ${t.notes || ""}`.trim(),
+        proof: t.proof,
+        assignedUserId: t.assignedUserId || null
+      });
+
+      saveData();
+      renderRepaymentApprovalsPage();
+      renderTable();
+      alert("Repayment approved. Balance updated.");
+    }
+
+    function rejectRepayment(transactionId) {
+      if (!isAdmin) return alert("Admin privileges required.");
+      const t = transactionLogs.find(x => x.id === transactionId);
+      if (!t || t.status !== "PENDING") return alert("This request is not pending.");
+      const reason = prompt("Reason for rejection (will be shown to the borrower):");
+      if (reason === null) return;
+      if (!reason.trim()) return alert("Reason is required.");
+
+      t.status = "REJECTED";
+      t.rejectionReason = reason.trim();
+      t.rejectedAt = new Date().toISOString();
+      t.rejectedBy = currentUser.username;
+
+      saveData();
+      renderRepaymentApprovalsPage();
+      alert("Repayment rejected.");
+    }
+
+    // ==================== BORROWER REPAYMENT SUBMISSION ====================
+    function openRepayModal(loanId) {
+      const rec = records.find(r => r.id === loanId);
+      if (!rec) return alert("Loan not found.");
+      const now = new Date();
+      document.getElementById("repayLoanId").value = loanId;
+      document.getElementById("repayAmount").value = "";
+      document.getElementById("repayDate").valueAsDate = now;
+      document.getElementById("repayTime").value = now.toTimeString().slice(0, 5);
+      document.getElementById("repayNotes").value = "";
+      document.getElementById("repayProof").value = "";
+      document.getElementById("repayModal").classList.add("open");
+    }
+    function closeRepayModal() { document.getElementById("repayModal").classList.remove("open"); }
+
+    function submitRepayment() {
+      const loanId = Number(document.getElementById("repayLoanId").value);
+      const amount = parseFloat(document.getElementById("repayAmount").value) || 0;
+      const date = document.getElementById("repayDate").value;
+      const time = document.getElementById("repayTime").value;
+      const method = document.getElementById("repayMethod").value;
+      const notes = document.getElementById("repayNotes").value.trim();
+      const file = document.getElementById("repayProof").files[0];
+
+      if (!loanId) return alert("Invalid loan.");
+      if (amount <= 0) return alert("Enter a valid amount greater than 0.");
+      if (!date) return alert("Select payment date.");
+      if (!time) return alert("Select payment time.");
+      if (!file) return alert("Please upload payment proof (screenshot).");
+
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          await api('/api/repayment-request', {
+            method: 'POST',
+            body: JSON.stringify({
+              loanId,
+              amount,
+              date,
+              time,
+              method,
+              notes,
+              proof: ev.target.result
+            })
+          });
+          alert("✓ Repayment submitted for admin approval.\n\nThe balance will update once approved.");
+          closeRepayModal();
+          await loadAppData();
+        } catch (err) {
+          alert("Submission failed: " + err.message);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ==================== RESET USER PASSWORD (ADMIN) ====================
+    async function resetUserPassword(userId, username) {
+      if (!isAdmin) return;
+      const newPassword = prompt(`Enter new password for user "${username}" (min 8 characters):`);
+      if (newPassword === null) return;
+      if (newPassword.length < 8) return alert("Password must be at least 8 characters.");
+      try {
+        await api(`/api/users/${userId}`, { method: 'PATCH', body: JSON.stringify({ password: newPassword }) });
+        alert(`Password updated for "${username}".`);
+        users = await api('/api/users');
+        renderUsersPage();
+      } catch (err) {
+        alert("Failed to reset password: " + err.message);
+      }
     }
 
     // ==================== UNIFIED FREEZE / UNFREEZE HANDLER ====================
@@ -2483,7 +2715,7 @@
             recordType: "Lender Profile",
             lender: l.name,
             borrower: "-",
-            principal: l.contribution || 0,
+            principal: 0,
             profit: 0,
             originalDate: "-",
             reason: reason
@@ -2514,7 +2746,6 @@
       closeDeleteReasonModal();
     }
 
-    // ==================== REPAYMENT & EDIT MODALS ====================
     function openModal(id) {
       if (!isAdmin) return alert("Admin required.");
       const rec = records.find(r => r.id === id);
@@ -2708,7 +2939,6 @@
       reader.readAsText(file);
     }
 
-    // Restore authenticated session, then load data from PostgreSQL.
     (async()=>{ try { if(apiToken){ const me=await api('/api/auth/me'); currentUser=me.user; isAdmin=currentUser.role==='ADMIN'; await loadAppData(); } else updateAuthUI(); }
       catch(e){ sessionStorage.removeItem('lendingApiToken'); apiToken=''; updateAuthUI(); } })();
   </script>
