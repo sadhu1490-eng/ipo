@@ -1,0 +1,2716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Group Lending & Profit Tracker - Ledger v13</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --frozen-bg: #f1f5f9;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Auth Badge / Bar */
+    .auth-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .auth-badge.admin {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+    .auth-badge.user {
+      background: #e2e8f0;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-tab {
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .nav-tab:hover {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .nav-tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .page-section {
+      display: none;
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background 0.2s, opacity 0.2s;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: #cbd5e1;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-warning {
+      background: var(--warning);
+      color: #fff;
+    }
+
+    /* Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .card-title {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .card-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    /* Form Section */
+    .form-card {
+      margin-bottom: 24px;
+    }
+
+    .form-card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+
+    .form-group input[readonly] {
+      background: #f8fafc;
+      color: #475569;
+    }
+
+    .pan-input {
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      padding: 6px 0;
+    }
+
+    .radio-group label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .radio-group input[type="radio"] {
+      width: auto;
+      cursor: pointer;
+    }
+
+    /* Controls & Search */
+    .table-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-input, .filter-select {
+      padding: 9px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+
+    .search-input {
+      width: 280px;
+      max-width: 100%;
+    }
+
+    /* Table */
+    .table-wrapper {
+      overflow-x: auto;
+      background: var(--card);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+
+    tr:hover {
+      background: #f8fafc;
+    }
+
+    tr.row-frozen {
+      background: var(--frozen-bg);
+      color: #475569;
+    }
+
+    .badge {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-active {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge-cleared {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-frozen {
+      background: #e2e8f0;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+
+    .badge-lender {
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+
+    .badge-internal {
+      background: #f3e8ff;
+      color: #6b21a8;
+      border: 1px solid #d8b4fe;
+    }
+
+    .badge-pay {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+
+    .badge-outflow {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .badge-inflow {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-received {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    .badge-pending-profit {
+      background: #fef9c3;
+      color: #854d0e;
+      border: 1px solid #fde047;
+    }
+
+    .badge-deleted {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+    }
+
+    .pan-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      background: #f8fafc;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      color: #334155;
+    }
+
+    .actions-cell {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .proof-thumb {
+      width: 32px;
+      height: 32px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--card);
+      padding: 24px;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .modal-content h3 {
+      margin-bottom: 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .preview-img-large {
+      width: 100%;
+      max-height: 400px;
+      object-fit: contain;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #000;
+    }
+
+    .helper-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+    }
+
+    .report-card-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; margin-bottom:20px; }
+    @media (max-width: 768px) {
+      body { padding: 10px; }
+      header { align-items: flex-start; }
+      header h1 { font-size: 1.2rem; flex-wrap: wrap; }
+      .header-actions { width:100%; }
+      .header-actions button { flex:1 1 auto; }
+      .nav-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+      .nav-tab { padding:10px 7px; font-size:.78rem; }
+      .summary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+      .card { padding:13px; }
+      .card-value { font-size:1.15rem; overflow-wrap:anywhere; }
+      .form-grid { grid-template-columns:1fr !important; }
+      .form-group[style*="grid-column"] { grid-column:1 / -1 !important; }
+      .search-input { width:100%; }
+      .table-controls, .filter-group { width:100%; }
+      .filter-select { flex:1 1 140px; min-width:0; }
+      th,td { padding:9px 10px; font-size:.78rem; }
+      .modal-content { padding:16px; max-height:90vh; overflow:auto; }
+    }
+    @media (max-width: 390px) { .summary-grid { grid-template-columns:1fr; } .nav-tab { font-size:.72rem; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>
+        Group Lending & Profit Tracker
+        <span id="authRoleBadge" class="auth-badge user">Guest / View Only</span>
+      </h1>
+      <div class="header-actions">
+        <button class="btn-secondary" onclick="exportCSV()">Export CSV</button>
+        <button class="btn-secondary" onclick="backupJSON()">Backup</button>
+        <button class="btn-secondary" onclick="document.getElementById('importFile').click()">Restore</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
+        <button id="authBtn" class="btn-primary" onclick="handleAuthClick()">Admin Login</button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="nav-tabs">
+      <button class="nav-tab active" id="tab-ledger" onclick="switchPage('ledger')">Loan Ledger</button>
+      <button class="nav-tab" id="tab-profit-details" onclick="switchPage('profit-details')">Profit Details</button>
+      <button class="nav-tab" id="tab-internal" onclick="switchPage('internal')">Inter-Lender Loans</button>
+      <button class="nav-tab" id="tab-reports" onclick="switchPage('reports')">Reports & Analytics</button>
+      <button class="nav-tab" id="tab-logs" onclick="switchPage('logs')">Payment & Receipt Logs</button>
+      <button class="nav-tab" id="tab-deleted-logs" onclick="switchPage('deleted-logs')">Deleted Entry Logs</button>
+      <button class="nav-tab" id="tab-borrowers" onclick="switchPage('borrowers')">Borrower Details</button>
+      <button class="nav-tab" id="tab-lenders" onclick="switchPage('lenders')">Lender Details</button>
+      <button class="nav-tab" id="tab-users" onclick="switchPage('users')">User Management</button>
+    </div>
+
+    <!-- ==================== PAGE 1: LOAN LEDGER ==================== -->
+    <div id="page-ledger" class="page-section active">
+      <div class="summary-grid">
+        <div class="card">
+          <div class="card-title">Total Principal Lent</div>
+          <div class="card-value" id="totalLent">₹0</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Total Principal Repaid</div>
+          <div class="card-value" style="color: var(--success);" id="totalRepaid">₹0</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Total Profit Generated</div>
+          <div class="card-value" style="color: var(--primary);" id="totalProfit">₹0</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Pending Balance (Principal + Profit)</div>
+          <div class="card-value" style="color: var(--danger);" id="totalPending">₹0</div>
+        </div>
+      </div>
+
+      <!-- Add New Loan Form -->
+      <div class="card form-card">
+        <h2>Add New Loan Entry (Disbursement)</h2>
+        <form id="loanForm" class="form-grid">
+          <div class="form-group">
+            <label>Lender Name (Friend) *</label>
+            <select id="lenderSelect" required>
+              <option value="">-- Select Lender --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Borrower Name *</label>
+            <select id="borrowerSelect" required onchange="onBorrowerSelectChange()">
+              <option value="">-- Select Borrower --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Phone / Contact</label>
+            <input type="text" id="contact" placeholder="Auto-filled" readonly />
+          </div>
+          <div class="form-group">
+            <label>PAN Card</label>
+            <input type="text" id="panCard" class="pan-input" placeholder="Auto-filled" readonly />
+          </div>
+          <div class="form-group">
+            <label>Principal Amount (₹) *</label>
+            <input type="number" id="principal" min="0" step="any" placeholder="5000" required />
+          </div>
+
+          <div class="form-group">
+            <label>Payment Method *</label>
+            <select id="paymentMethod" required>
+              <option value="UPI">UPI / GPay / PhonePe</option>
+              <option value="Bank Transfer">Bank Transfer (IMPS/NEFT)</option>
+              <option value="Cash">Cash</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Date Given *</label>
+            <input type="date" id="dateGiven" required />
+          </div>
+          <div class="form-group">
+            <label>Payment Proof (Screenshot)</label>
+            <input type="file" id="paymentProof" accept="image/*" />
+          </div>
+          <div class="form-group admin-assignment"><label>Assign transaction to user</label><select id="loanAssignedUser"><option value="">Admin / Unassigned</option></select></div>
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <button type="submit" class="btn-primary admin-action-btn" style="width: 100%;">+ Add Loan Record & Log Outflow</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="table-controls">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search borrower, phone, or PAN..." onkeyup="renderTable()" />
+        <div class="filter-group">
+          <select id="lenderFilter" class="filter-select" onchange="renderTable()">
+            <option value="ALL">All Lenders</option>
+          </select>
+          <select id="borrowerFilter" class="filter-select" onchange="renderTable()">
+            <option value="ALL">All Borrowers</option>
+          </select>
+          <select id="statusFilter" class="filter-select" onchange="renderTable()">
+            <option value="ALL">All Statuses</option>
+            <option value="ACTIVE">Active (Pending)</option>
+            <option value="CLEARED">Cleared</option>
+            <option value="FROZEN">Frozen</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Lender Name</th>
+              <th>Borrower Name</th>
+              <th>Contact</th>
+              <th>PAN Card</th>
+              <th>Date Given</th>
+              <th>Method</th>
+              <th>Proof</th>
+              <th>Principal</th>
+              <th>Initial Profit</th>
+              <th>Small Profits Added</th>
+              <th>Total Profit</th>
+              <th>Total Due</th>
+              <th>Total Repaid</th>
+              <th>Balance</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE 2: PROFIT DETAILS ==================== -->
+    <div id="page-profit-details" class="page-section">
+      <div class="helper-banner">
+        Add multiple small profits from borrowers. Select whether the payment is received right now (which opens receipt upload and logs an inflow) or pending (which adds directly to the borrower's pending profit balance). Note: All entries are <strong>Frozen by default</strong>; Admin must unfreeze an entry to enable deletion.
+      </div>
+
+      <div class="card form-card">
+        <h2>Add Small Profit Entry</h2>
+        <form id="smallProfitForm" class="form-grid">
+          <div class="form-group">
+            <label>Borrower Name *</label>
+            <select id="spBorrowerSelect" required onchange="onSpBorrowerSelectChange()">
+              <option value="">-- Select Borrower --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Associated Active Loan / Lender</label>
+            <select id="spLoanSelect" required>
+              <option value="">-- Select Loan / Lender --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Profit Amount (₹) *</label>
+            <input type="number" id="spAmount" min="0" step="any" placeholder="250" required />
+          </div>
+          <div class="form-group">
+            <label>Date *</label>
+            <input type="date" id="spDate" required />
+          </div>
+          <div class="form-group" style="grid-column: span 2;">
+            <label>Description / Remarks (Why this profit?) *</label>
+            <input type="text" id="spDescription" placeholder="e.g., Weekly interest payout, service fee, bonus return" required />
+          </div>
+          
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label style="margin-bottom: 6px;">Payment Received? *</label>
+            <div class="radio-group">
+              <label>
+                <input type="radio" name="spReceived" value="yes" onclick="toggleSpReceivedFields(true)" /> Yes (Payment Received Now)
+              </label>
+              <label>
+                <input type="radio" name="spReceived" value="no" checked onclick="toggleSpReceivedFields(false)" /> No (Calculate in Pending Profit Balance)
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group sp-conditional" id="spMethodGroup" style="display: none;">
+            <label>Receipt Method</label>
+            <select id="spMethod">
+              <option value="UPI">UPI / GPay / PhonePe</option>
+              <option value="Bank Transfer">Bank Transfer (IMPS/NEFT)</option>
+              <option value="Cash">Cash</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group sp-conditional" id="spProofGroup" style="display: none;">
+            <label>Receipt Proof (Screenshot)</label>
+            <input type="file" id="spProof" accept="image/*" />
+          </div>
+
+          <div class="form-group admin-assignment"><label>Assign transaction to user</label><select id="spAssignedUser"><option value="">Admin / Unassigned</option></select></div>
+          <div class="form-group" style="grid-column: 1 / -1; margin-top: 8px;">
+            <button type="submit" class="btn-primary admin-action-btn" style="width: 100%;">+ Save Small Profit Entry</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="table-controls">
+        <input type="text" id="spSearchInput" class="search-input" placeholder="Search profit description or borrower..." onkeyup="renderProfitDetailsPage()" />
+        <div class="filter-group">
+          <select id="spBorrowerFilter" class="filter-select" onchange="renderProfitDetailsPage()">
+            <option value="ALL">All Borrowers</option>
+          </select>
+          <select id="spStatusFilter" class="filter-select" onchange="renderProfitDetailsPage()">
+            <option value="ALL">All Statuses</option>
+            <option value="RECEIVED">Received (Paid)</option>
+            <option value="PENDING">Pending Profit</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Date</th>
+              <th>Borrower Name</th>
+              <th>Lender</th>
+              <th>Profit Amount</th>
+              <th>Description / Remarks</th>
+              <th>Payment Status</th>
+              <th>Method</th>
+              <th>Proof</th>
+              <th>Lock Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="smallProfitBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE 3: INTER-LENDER LOANS ==================== -->
+    <div id="page-internal" class="page-section">
+      <div class="helper-banner">
+        Use this section when one lender lends money directly to another lender for pooling or cash flow adjustment. All entries are <strong>Frozen by default</strong> to protect against accidental deletion. Admin can click <strong>Unfreeze</strong> to enable deletion.
+      </div>
+
+      <div class="card form-card">
+        <h2>Record Inter-Lender Loan (Partner Transfer)</h2>
+        <form id="internalForm" class="form-grid">
+          <div class="form-group">
+            <label>Lender Giving Money (Creditor) *</label>
+            <select id="internalLenderFrom" required>
+              <option value="">-- Select Lender --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Lender Receiving Money (Borrower) *</label>
+            <select id="internalLenderTo" required>
+              <option value="">-- Select Lender --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Principal Amount (₹) *</label>
+            <input type="number" id="internalPrincipal" min="0" step="any" placeholder="10000" required />
+          </div>
+          <div class="form-group">
+            <label>Agreed Interest / Profit (₹)</label>
+            <input type="number" id="internalProfit" min="0" step="any" value="0" />
+          </div>
+          <div class="form-group">
+            <label>Transfer Method *</label>
+            <select id="internalMethod" required>
+              <option value="Bank Transfer">Bank Transfer (IMPS/NEFT)</option>
+              <option value="UPI">UPI / GPay / PhonePe</option>
+              <option value="Cash">Cash</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Date Given *</label>
+            <input type="date" id="internalDate" required />
+          </div>
+          <div class="form-group">
+            <label>Transfer Proof (Screenshot)</label>
+            <input type="file" id="internalProof" accept="image/*" />
+          </div>
+          <div class="form-group admin-assignment"><label>Assign transaction to user</label><select id="internalAssignedUser"><option value="">Admin / Unassigned</option></select></div>
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <button type="submit" class="btn-primary admin-action-btn" style="width: 100%;">+ Record Inter-Lender Loan</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Creditor (Lender)</th>
+              <th>Borrower (Lender)</th>
+              <th>Date Given</th>
+              <th>Method</th>
+              <th>Proof</th>
+              <th>Principal</th>
+              <th>Profit Target</th>
+              <th>Total Due</th>
+              <th>Repaid</th>
+              <th>Balance Due</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="internalBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE 4: REPORTS & ANALYTICS ==================== -->
+    <div id="page-reports" class="page-section">
+      <div class="helper-banner">
+        View individual reports filtered by Lender or Borrower, or examine the Consolidated financial overview for your entire group lending pool.
+      </div>
+
+      <!-- Report Type Selector Tabs -->
+      <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+        <button class="btn-primary" id="repTabLender" onclick="switchReportSubTab('lender')">Lender Report</button>
+        <button class="btn-secondary" id="repTabBorrower" onclick="switchReportSubTab('borrower')">Borrower Report</button>
+        <button class="btn-secondary" id="repTabConsolidated" onclick="switchReportSubTab('consolidated')">Consolidated Report</button>
+      </div>
+
+      <!-- Lender Report Section -->
+      <div id="subRepLender" class="sub-report-section">
+        <div class="card form-card">
+          <h2>Select Lender</h2>
+          <div class="form-grid" style="grid-template-columns: 1fr auto;">
+            <div class="form-group">
+              <select id="reportLenderSelect" onchange="renderLenderReport()">
+                <option value="">-- Select Lender --</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-grid" id="lenderReportSummary" style="display: none;">
+          <div class="card">
+            <div class="card-title">Total Lending Amount</div>
+            <div class="card-value" id="repLenderLent">₹0</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Total Profit Amount</div>
+            <div class="card-value" style="color: var(--primary);" id="repLenderProfit">₹0</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Total Amount (Principal + Profit)</div>
+            <div class="card-value" style="color: var(--danger);" id="repLenderTotal">₹0</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Total Repaid</div>
+            <div class="card-value" style="color: var(--success);" id="repLenderRepaid">₹0</div>
+          </div>
+        </div>
+
+        <div class="table-wrapper" id="lenderReportTableWrapper" style="display: none;">
+          <h3 style="padding: 14px; background: #f8fafc; border-bottom: 1px solid var(--border); font-size: 0.95rem;">Loans Disbursed by Lender</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Borrower</th>
+                <th>Contact</th>
+                <th>PAN</th>
+                <th>Date Given</th>
+                <th>Principal</th>
+                <th>Profit</th>
+                <th>Total Due</th>
+                <th>Repaid</th>
+                <th>Balance</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="repLenderBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Borrower Report Section -->
+      <div id="subRepBorrower" class="sub-report-section" style="display: none;">
+        <div class="card form-card">
+          <h2>Select Borrower</h2>
+          <div class="form-grid" style="grid-template-columns: 1fr auto;">
+            <div class="form-group">
+              <select id="reportBorrowerSelect" onchange="renderBorrowerReport()">
+                <option value="">-- Select Borrower --</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-grid" id="borrowerReportSummary" style="display: none;">
+          <div class="card">
+            <div class="card-title">Total Borrowing Amount</div>
+            <div class="card-value" id="repBorrowerBorrowed">₹0</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Total Profit Amount</div>
+            <div class="card-value" style="color: var(--primary);" id="repBorrowerProfit">₹0</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Total Amount Due</div>
+            <div class="card-value" style="color: var(--danger);" id="repBorrowerTotal">₹0</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Total Repaid</div>
+            <div class="card-value" style="color: var(--success);" id="repBorrowerRepaid">₹0</div>
+          </div>
+        </div>
+
+        <div class="table-wrapper" id="borrowerReportTableWrapper" style="display: none;">
+          <h3 style="padding: 14px; background: #f8fafc; border-bottom: 1px solid var(--border); font-size: 0.95rem;">Loans Taken by Borrower</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Lender</th>
+                <th>Date Given</th>
+                <th>Principal</th>
+                <th>Profit</th>
+                <th>Total Due</th>
+                <th>Repaid</th>
+                <th>Balance</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="repBorrowerBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Consolidated Report Section -->
+      <div id="subRepConsolidated" class="sub-report-section" style="display: none;">
+        <div class="summary-grid">
+          <div class="card">
+            <div class="card-title">Consolidated Principal Lent</div>
+            <div class="card-value" id="conLent">₹0</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Consolidated Profit Amount</div>
+            <div class="card-value" style="color: var(--primary);" id="conProfit">₹0</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Consolidated Total Amount</div>
+            <div class="card-value" style="color: var(--danger);" id="conTotal">₹0</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Consolidated Repaid</div>
+            <div class="card-value" style="color: var(--success);" id="conRepaid">₹0</div>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <h3 style="padding: 14px; background: #f8fafc; border-bottom: 1px solid var(--border); font-size: 0.95rem;">All Active & Cleared Loans Summary</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Lender</th>
+                <th>Borrower</th>
+                <th>Date Given</th>
+                <th>Principal</th>
+                <th>Profit</th>
+                <th>Total Amount</th>
+                <th>Repaid</th>
+                <th>Balance Pending</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="conBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE 5: PAYMENT & RECEIPT LOGS ==================== -->
+    <div id="page-logs" class="page-section">
+      <div class="helper-banner">
+        Every single transaction is automatically logged here with exact timestamps, payment methods, receipts, and notes.
+      </div>
+
+      <div class="table-controls">
+        <input type="text" id="logSearchInput" class="search-input" placeholder="Search logs by name, method, or note..." onkeyup="renderLogsPage()" />
+        <div class="filter-group">
+          <select id="logTypeFilter" class="filter-select" onchange="renderLogsPage()">
+            <option value="ALL">All Transactions</option>
+            <option value="OUTFLOW">Outflows (Money Lent)</option>
+            <option value="INFLOW">Inflows (Repayments & Profits)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Date & Time</th>
+              <th>Type</th>
+              <th>Lender / Creditor</th>
+              <th>Borrower</th>
+              <th>Category</th>
+              <th>Method</th>
+              <th>Proof</th>
+              <th>Principal Amount</th>
+              <th>Profit / Return</th>
+              <th>Total Transaction Amount</th>
+              <th>Notes / Remarks</th>
+            </tr>
+          </thead>
+          <tbody id="logsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE 6: DELETED ENTRY LOGS ==================== -->
+    <div id="page-deleted-logs" class="page-section">
+      <div class="helper-banner">
+        Complete audit trail of all deleted loan records, automatically cascaded small profits, inter-lender loans, borrowers, and lenders. Every deleted record is archived here with timestamp and reason.
+      </div>
+
+      <div class="table-controls">
+        <input type="text" id="deletedSearchInput" class="search-input" placeholder="Search deleted entries by party, type, or reason..." onkeyup="renderDeletedLogsPage()" />
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Deleted Timestamp</th>
+              <th>Record Type</th>
+              <th>Lender / Creditor</th>
+              <th>Borrower / Party</th>
+              <th>Principal</th>
+              <th>Profit</th>
+              <th>Original Date</th>
+              <th>Reason / Remarks</th>
+            </tr>
+          </thead>
+          <tbody id="deletedLogsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE 7: BORROWER DETAILS ==================== -->
+    <div id="page-borrowers" class="page-section">
+      <div class="helper-banner">
+        Register all external borrowers here once (Name, PAN, Contact, and Address). Entries are <strong>Frozen by default</strong>; Admin must unfreeze to delete.
+      </div>
+
+      <div class="card form-card">
+        <h2>Add / Register Borrower</h2>
+        <form id="borrowerForm" class="form-grid">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" id="bName" placeholder="e.g., Rahul Sharma" required />
+          </div>
+          <div class="form-group">
+            <label>PAN Card Number</label>
+            <input type="text" id="bPan" class="pan-input" maxlength="10" placeholder="e.g., ABCDE1234F" />
+          </div>
+          <div class="form-group">
+            <label>Contact / Phone Number *</label>
+            <input type="text" id="bPhone" placeholder="e.g., 9876543210" required />
+          </div>
+          <div class="form-group" style="grid-column: span 2;">
+            <label>Residential / Office Address</label>
+            <input type="text" id="bAddress" placeholder="e.g., Flat 101, Shanti Nagar, Ahmedabad" />
+          </div>
+          <div class="form-group">
+            <button type="submit" class="btn-primary admin-action-btn" style="width: 100%;">+ Save Borrower</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="table-controls">
+        <input type="text" id="borrowerSearchInput" class="search-input" placeholder="Search borrower by name, PAN, phone, or address..." onkeyup="renderBorrowersPage()" />
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Borrower Name</th>
+              <th>PAN Card</th>
+              <th>Contact</th>
+              <th>Address</th>
+              <th>Active Loans</th>
+              <th>Total Borrowed</th>
+              <th>Total Repaid</th>
+              <th>Total Profit</th>
+              <th>Pending Balance</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="borrowersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE 8: LENDER DETAILS ==================== -->
+    <div id="page-lenders" class="page-section">
+      <div class="helper-banner">
+        Add yourself and your friends here first. Entries are <strong>Frozen by default</strong>; Admin must unfreeze to delete.
+      </div>
+
+      <div class="card form-card">
+        <h2>Add Lender (Partner / Friend)</h2>
+        <form id="lenderForm" class="form-grid">
+          <div class="form-group">
+            <label>Lender Name *</label>
+            <input type="text" id="lenderName" placeholder="e.g., Amit Patel" required />
+          </div>
+          <div class="form-group">
+            <label>Phone / Contact</label>
+            <input type="text" id="lenderPhone" placeholder="e.g., 9876543210" />
+          </div>
+
+          <div class="form-group">
+            <button type="submit" class="btn-primary admin-action-btn" style="width: 100%;">+ Add Lender</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Lender Name</th>
+              <th>Contact</th>
+              <th>Active Loans</th>
+              
+              <th>Total Amount Lent</th>
+              <th>Total Profit Earned</th>
+              <th>Total Repaid</th>
+              <th>Pending Balance</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="lendersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE 9: USER MANAGEMENT ==================== -->
+    <div id="page-users" class="page-section">
+      <div class="helper-banner">
+        Create Admin accounts or Transaction Users. Transaction Users can only view transactions assigned to them by Admin.
+      </div>
+
+      <div class="card form-card">
+        <h2>Create Custom User Account</h2>
+        <form id="userForm" class="form-grid">
+          <div class="form-group">
+            <label>Username *</label>
+            <input type="text" id="newUsername" placeholder="e.g., john_doe" required />
+          </div>
+          <div class="form-group">
+            <label>Password *</label>
+            <input type="password" id="newPassword" placeholder="Enter user password" required />
+          </div>
+          <div class="form-group">
+            <label>Role *</label>
+            <select id="newUserRole" required>
+              <option value="TRANSACTION_USER">Transaction User (Assigned Transactions Only)</option>
+              <option value="ADMIN">Admin (Full Access)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <button type="submit" class="btn-primary admin-action-btn" style="width: 100%;">+ Create User</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="table-wrapper">
+        <h3 style="padding: 14px; background: #f8fafc; border-bottom: 1px solid var(--border); font-size: 0.95rem;">Registered System Users</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Username</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Login Modal -->
+  <div class="modal" id="adminLoginModal">
+    <div class="modal-content">
+      <h3>User / Admin Authentication</h3>
+      <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 14px;">Enter username and password to log in.</p>
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label>Username *</label>
+        <input type="text" id="loginUsernameInput" placeholder="Enter username (e.g., admin)" />
+      </div>
+      <div class="form-group" style="margin-bottom: 14px;">
+        <label>Password *</label>
+        <input type="password" id="adminPasswordInput" placeholder="Enter password" onkeydown="if(event.key==='Enter') verifyAdminPassword()" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeAdminModal()">Cancel</button>
+        <button class="btn-primary" onclick="verifyAdminPassword()">Login</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modals for Returns & Deletions -->
+  <div class="modal" id="updateModal">
+    <div class="modal-content">
+      <h3 id="modalTitle">Record Return / Payment</h3>
+      <input type="hidden" id="editId" />
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label>Lender Name</label>
+        <select id="editLenderSelect"></select>
+      </div>
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label>Borrower Name</label>
+        <select id="editBorrowerSelect"></select>
+      </div>
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label>Principal Repayment Received (₹)</label>
+        <input type="number" id="addRepayment" min="0" step="any" value="0" />
+      </div>
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label>Profit / Return Generated (₹)</label>
+        <input type="number" id="addProfit" min="0" step="any" value="0" />
+      </div>
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label>Receipt Method *</label>
+        <select id="editPaymentMethod">
+          <option value="UPI">UPI / GPay / PhonePe</option>
+          <option value="Bank Transfer">Bank Transfer (IMPS/NEFT)</option>
+          <option value="Cash">Cash</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label>Notes / Remarks</label>
+        <input type="text" id="editNotes" placeholder="e.g., Installment 1 + Profit share" />
+      </div>
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label>Upload Receipt Screenshot (Proof)</label>
+        <input type="file" id="editPaymentProof" accept="image/*" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn-primary" onclick="saveUpdate()">Save & Log Inflow</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="internalUpdateModal">
+    <div class="modal-content">
+      <h3 id="internalModalTitle">Record Inter-Lender Return</h3>
+      <input type="hidden" id="editInternalId" />
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label>Principal Repayment Received (₹)</label>
+        <input type="number" id="addInternalRepayment" min="0" step="any" value="0" />
+      </div>
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label>Profit / Interest Received (₹)</label>
+        <input type="number" id="addInternalProfit" min="0" step="any" value="0" />
+      </div>
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label>Receipt Method *</label>
+        <select id="editInternalMethod">
+          <option value="Bank Transfer">Bank Transfer (IMPS/NEFT)</option>
+          <option value="UPI">UPI / GPay / PhonePe</option>
+          <option value="Cash">Cash</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label>Notes / Remarks</label>
+        <input type="text" id="editInternalNotes" placeholder="e.g., Return of borrowed pool funds" />
+      </div>
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label>Upload Receipt Screenshot (Proof)</label>
+        <input type="file" id="editInternalProof" accept="image/*" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeInternalModal()">Cancel</button>
+        <button class="btn-primary" onclick="saveInternalUpdate()">Save & Log Inflow</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="deleteReasonModal">
+    <div class="modal-content">
+      <h3>Confirm Deletion & Audit Log</h3>
+      <p id="deleteCascadeNotice" style="font-size: 0.85rem; color: var(--danger); font-weight: 600; margin-bottom: 10px;"></p>
+      <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 12px;">Please provide a reason why this entry is being deleted. It will be recorded in the Deleted Entry Logs.</p>
+      <input type="hidden" id="deleteTargetId" />
+      <input type="hidden" id="deleteTargetType" />
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label>Reason / Remark *</label>
+        <input type="text" id="deleteReasonInput" placeholder="e.g., Entered by mistake, duplicate entry" required onkeydown="if(event.key==='Enter') confirmDeleteWithReason()" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeDeleteReasonModal()">Cancel</button>
+        <button class="btn-danger" onclick="confirmDeleteWithReason()">Confirm Delete & Log</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="editBorrowerModal">
+    <div class="modal-content">
+      <h3>Edit Borrower Details</h3>
+      <input type="hidden" id="editBorrowerId" />
+      <input type="hidden" id="editBorrowerOldName" />
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label>Full Name *</label>
+        <input type="text" id="editBName" required />
+      </div>
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label>PAN Card Number</label>
+        <input type="text" id="editBPan" class="pan-input" maxlength="10" />
+      </div>
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label>Contact / Phone Number *</label>
+        <input type="text" id="editBPhone" required />
+      </div>
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label>Residential / Office Address</label>
+        <input type="text" id="editBAddress" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeEditBorrowerModal()">Cancel</button>
+        <button class="btn-primary" onclick="saveBorrowerEdit()">Update Borrower</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="imageModal">
+    <div class="modal-content" style="max-width: 500px; text-align: center;">
+      <h3>Transaction Proof Screenshot</h3>
+      <div style="margin-bottom: 16px;">
+        <img id="previewImageLarge" class="preview-img-large" src="" alt="Proof Screenshot" />
+      </div>
+      <div class="modal-actions" style="justify-content: center;">
+        <button class="btn-secondary" onclick="closeImageModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("dateGiven").valueAsDate = new Date();
+    document.getElementById("internalDate").valueAsDate = new Date();
+    document.getElementById("spDate").valueAsDate = new Date();
+
+    // Data is loaded from the authenticated Node.js API; no financial data is stored in browser localStorage.
+    let records = [], smallProfits = [], internalRecords = [], lenders = [], borrowers = [], transactionLogs = [], deletedLogs = [], users = [];
+    let currentUser = { username: "Guest", role: "GUEST", id: null };
+    let isAdmin = false;
+    let apiToken = sessionStorage.getItem("lendingApiToken") || "";
+    async function api(path, options={}) {
+      const response = await fetch(path, { ...options, headers: { 'Content-Type':'application/json', ...(apiToken ? {Authorization:`Bearer ${apiToken}`} : {}), ...(options.headers||{}) } });
+      const body = await response.json().catch(()=>({}));
+      if (!response.ok) throw new Error(body.error || `Request failed (${response.status})`);
+      return body;
+    }
+    async function loadAppData() {
+      const data = await api('/api/data');
+      records=data.records||[]; smallProfits=data.smallProfits||[]; internalRecords=data.internalRecords||[];
+      lenders=data.lenders||[]; borrowers=data.borrowers||[]; transactionLogs=data.transactionLogs||[]; deletedLogs=data.deletedLogs||[]; users=data.users||[];
+      [records,smallProfits,internalRecords,lenders,borrowers,users].forEach(a=>a.forEach(x=>{if(x.isFrozen===undefined)x.isFrozen=true;}));
+      populateDropdowns(); populateInternalDropdowns(); populateSmallProfitDropdowns(); populateReportDropdowns(); populateAssignmentDropdowns(); updateAuthUI();
+    }
+    function populateAssignmentDropdowns() {
+      ['loanAssignedUser','spAssignedUser','internalAssignedUser'].forEach(id=>{
+        const el=document.getElementById(id); if(!el) return;
+        const value=el.value; el.innerHTML='<option value="">Admin / Unassigned</option>';
+        users.filter(u=>u.role==='TRANSACTION_USER' && !u.isFrozen).forEach(u=>{const o=document.createElement('option');o.value=u.id;o.textContent=u.username;el.appendChild(o);}); el.value=value;
+        const wrapper=el.closest('.admin-assignment'); if(wrapper) wrapper.style.display=isAdmin?'block':'none';
+      });
+    }
+    // Ensure legacy records default to isFrozen: true if undefined
+    records.forEach(r => { if (r.isFrozen === undefined) r.isFrozen = true; });
+    smallProfits.forEach(sp => { if (sp.isFrozen === undefined) sp.isFrozen = true; });
+    internalRecords.forEach(ir => { if (ir.isFrozen === undefined) ir.isFrozen = true; });
+    borrowers.forEach(b => { if (b.isFrozen === undefined) b.isFrozen = true; });
+    lenders.forEach(l => { if (l.isFrozen === undefined) l.isFrozen = true; });
+    users.forEach(u => { if (u.isFrozen === undefined) u.isFrozen = true; });
+
+    function getCurrentTimestamp() {
+      const now = new Date();
+      return now.toISOString().slice(0, 10) + " " + now.toTimeString().slice(0, 8);
+    }
+
+    function updateAuthUI() {
+      const btn = document.getElementById("authBtn");
+      const badge = document.getElementById("authRoleBadge");
+      if (currentUser.username !== "Guest") {
+        btn.textContent = `Logout (${currentUser.username})`;
+        btn.className = "btn-danger";
+        badge.textContent = `${currentUser.username} (${currentUser.role})`;
+        badge.className = currentUser.role === "ADMIN" ? "auth-badge admin" : "auth-badge user";
+      } else {
+        btn.textContent = "Login / Switch User";
+        btn.className = "btn-primary";
+        badge.textContent = "Guest / View Only";
+        badge.className = "auth-badge user";
+      }
+
+      document.querySelectorAll("form input, form select, form button").forEach(el => {
+        if (!isAdmin) {
+          if (el.tagName === 'INPUT' || el.tagName === 'SELECT') {
+            if (!el.classList.contains('search-input') && !el.classList.contains('filter-select')) {
+              el.disabled = true;
+            }
+          } else if (el.tagName === 'BUTTON' && !el.classList.contains('btn-secondary')) {
+            el.disabled = true;
+          }
+        } else {
+          el.disabled = false;
+        }
+      });
+
+      renderTable();
+      renderProfitDetailsPage();
+      renderInternalTable();
+      renderBorrowersPage();
+      renderLendersPage();
+      renderLogsPage();
+      renderDeletedLogsPage();
+      renderUsersPage();
+      populateReportDropdowns();
+    }
+
+    function handleAuthClick() {
+      if (currentUser.username !== "Guest") {
+        if (confirm(`Log out of ${currentUser.username}?`)) {
+          apiToken=""; sessionStorage.removeItem("lendingApiToken");
+          currentUser = { username: "Guest", role: "GUEST", id:null };
+          isAdmin = false; records=[];smallProfits=[];internalRecords=[];lenders=[];borrowers=[];transactionLogs=[];deletedLogs=[];users=[];
+          updateAuthUI();
+        }
+      } else {
+        document.getElementById("loginUsernameInput").value = "";
+        document.getElementById("adminPasswordInput").value = "";
+        document.getElementById("adminLoginModal").classList.add("open");
+        setTimeout(() => document.getElementById("loginUsernameInput").focus(), 100);
+      }
+    }
+
+    function closeAdminModal() {
+      document.getElementById("adminLoginModal").classList.remove("open");
+    }
+
+    async function verifyAdminPassword() {
+      const uname=document.getElementById("loginUsernameInput").value.trim();
+      const pass=document.getElementById("adminPasswordInput").value;
+      try { const result=await api('/api/auth/login',{method:'POST',body:JSON.stringify({username:uname,password:pass})});
+        apiToken=result.token; sessionStorage.setItem('lendingApiToken',apiToken); currentUser=result.user; isAdmin=currentUser.role==='ADMIN';
+        closeAdminModal(); await loadAppData();
+      } catch(e) { alert(e.message); }
+    }
+
+    function switchPage(page) {
+      document.querySelectorAll(".page-section").forEach((el) => el.classList.remove("active"));
+      document.querySelectorAll(".nav-tab").forEach((el) => el.classList.remove("active"));
+      document.getElementById(`page-${page}`).classList.add("active");
+      document.getElementById(`tab-${page}`).classList.add("active");
+
+      if (page === "lenders") renderLendersPage();
+      else if (page === "borrowers") renderBorrowersPage();
+      else if (page === "logs") renderLogsPage();
+      else if (page === "deleted-logs") renderDeletedLogsPage();
+      else if (page === "users") renderUsersPage();
+      else if (page === "reports") { populateReportDropdowns(); renderLenderReport(); }
+      else if (page === "internal") { populateInternalDropdowns(); renderInternalTable(); }
+      else if (page === "profit-details") { populateSmallProfitDropdowns(); renderProfitDetailsPage(); }
+      else { populateDropdowns(); renderTable(); }
+    }
+
+    function switchReportSubTab(subTab) {
+      document.getElementById("subRepLender").style.display = subTab === 'lender' ? 'block' : 'none';
+      document.getElementById("subRepBorrower").style.display = subTab === 'borrower' ? 'block' : 'none';
+      document.getElementById("subRepConsolidated").style.display = subTab === 'consolidated' ? 'block' : 'none';
+
+      document.getElementById("repTabLender").className = subTab === 'lender' ? 'btn-primary' : 'btn-secondary';
+      document.getElementById("repTabBorrower").className = subTab === 'borrower' ? 'btn-primary' : 'btn-secondary';
+      document.getElementById("repTabConsolidated").className = subTab === 'consolidated' ? 'btn-primary' : 'btn-secondary';
+
+      if (subTab === 'consolidated') renderConsolidatedReport();
+    }
+
+    function saveData() {
+      if(!isAdmin) return;
+      api('/api/data',{method:'PUT',body:JSON.stringify({records,smallProfits,internalRecords,lenders,borrowers,transactionLogs,deletedLogs})})
+        .catch(e=>alert('Could not save to database: '+e.message));
+      populateDropdowns(); populateInternalDropdowns(); populateSmallProfitDropdowns(); populateReportDropdowns(); populateAssignmentDropdowns();
+      renderTable(); renderProfitDetailsPage(); renderInternalTable(); renderLendersPage(); renderBorrowersPage(); renderLogsPage(); renderDeletedLogsPage(); renderUsersPage();
+    }
+
+    function getLoanSmallProfitsTotal(loanId) {
+      return smallProfits.filter((sp) => sp.loanId == loanId).reduce((sum, sp) => sum + sp.amount, 0);
+    }
+
+    function toggleSpReceivedFields(isReceived) {
+      document.getElementById("spMethodGroup").style.display = isReceived ? "block" : "none";
+      document.getElementById("spProofGroup").style.display = isReceived ? "block" : "none";
+    }
+
+    function populateDropdowns() {
+      const loanLenderSelect = document.getElementById("lenderSelect");
+      const filterLenderSelect = document.getElementById("lenderFilter");
+      const editLenderSelect = document.getElementById("editLenderSelect");
+      const currentLenderFilter = filterLenderSelect.value;
+
+      loanLenderSelect.innerHTML = `<option value="">-- Select Lender --</option>`;
+      filterLenderSelect.innerHTML = `<option value="ALL">All Lenders</option>`;
+      editLenderSelect.innerHTML = `<option value="">-- Unassigned --</option>`;
+
+      lenders.forEach((l) => {
+        loanLenderSelect.add(new Option(l.name, l.name));
+        filterLenderSelect.add(new Option(l.name, l.name));
+        editLenderSelect.add(new Option(l.name, l.name));
+      });
+      filterLenderSelect.value = currentLenderFilter || "ALL";
+
+      const loanBorrowerSelect = document.getElementById("borrowerSelect");
+      const filterBorrowerSelect = document.getElementById("borrowerFilter");
+      const editBorrowerSelect = document.getElementById("editBorrowerSelect");
+      const currentBorrowerFilter = filterBorrowerSelect.value;
+
+      loanBorrowerSelect.innerHTML = `<option value="">-- Select Borrower --</option>`;
+      filterBorrowerSelect.innerHTML = `<option value="ALL">All Borrowers</option>`;
+      editBorrowerSelect.innerHTML = `<option value="">-- Select Borrower --</option>`;
+
+      [...borrowers].sort((a, b) => a.name.localeCompare(b.name)).forEach((b) => {
+        const label = b.pan ? `${b.name} (${b.pan})` : b.name;
+        loanBorrowerSelect.add(new Option(label, b.name));
+        filterBorrowerSelect.add(new Option(b.name, b.name));
+        editBorrowerSelect.add(new Option(label, b.name));
+      });
+      filterBorrowerSelect.value = currentBorrowerFilter || "ALL";
+    }
+
+    function populateReportDropdowns() {
+      const repLender = document.getElementById("reportLenderSelect");
+      const curLender = repLender.value;
+      repLender.innerHTML = `<option value="">-- Select Lender --</option>`;
+      lenders.forEach(l => repLender.add(new Option(l.name, l.name)));
+      repLender.value = curLender;
+
+      const repBorrower = document.getElementById("reportBorrowerSelect");
+      const curBorrower = repBorrower.value;
+      repBorrower.innerHTML = `<option value="">-- Select Borrower --</option>`;
+      borrowers.forEach(b => repBorrower.add(new Option(b.name, b.name)));
+      repBorrower.value = curBorrower;
+    }
+
+    function renderLenderReport() {
+      const lenderName = document.getElementById("reportLenderSelect").value;
+      const sumGrid = document.getElementById("lenderReportSummary");
+      const tableWrapper = document.getElementById("lenderReportTableWrapper");
+      const tbody = document.getElementById("repLenderBody");
+
+      if (!lenderName) {
+        sumGrid.style.display = "none";
+        tableWrapper.style.display = "none";
+        return;
+      }
+
+      sumGrid.style.display = "grid";
+      tableWrapper.style.display = "block";
+      tbody.innerHTML = "";
+
+      const lLoans = records.filter(r => r.lender === lenderName);
+      let totalLent = 0, totalProfit = 0, totalRepaid = 0;
+
+      lLoans.forEach((r, idx) => {
+        const bMaster = borrowers.find(b => b.name === r.name);
+        const spTotal = getLoanSmallProfitsTotal(r.id);
+        const profitEarned = r.profit + spTotal;
+        const totalDue = r.principal + profitEarned;
+        const balance = Math.max(0, totalDue - r.repaid);
+        const isCleared = balance <= 0;
+
+        totalLent += r.principal;
+        totalProfit += profitEarned;
+        totalRepaid += r.repaid;
+
+        tbody.innerHTML += `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><strong>${r.name}</strong></td>
+            <td>${bMaster ? bMaster.phone || "-" : r.contact || "-"}</td>
+            <td>${bMaster && bMaster.pan ? `<span class="pan-code">${bMaster.pan}</span>` : (r.panCard ? `<span class="pan-code">${r.panCard}</span>` : "-")}</td>
+            <td>${r.dateGiven}</td>
+            <td>₹${r.principal.toLocaleString()}</td>
+            <td>₹${profitEarned.toLocaleString()}</td>
+            <td>₹${totalDue.toLocaleString()}</td>
+            <td style="color: var(--success);">₹${r.repaid.toLocaleString()}</td>
+            <td style="color: ${balance > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight: bold;">₹${balance.toLocaleString()}</td>
+            <td><span class="badge ${isCleared ? 'badge-cleared' : 'badge-active'}">${isCleared ? 'Cleared' : 'Active'}</span></td>
+          </tr>
+        `;
+      });
+
+      document.getElementById("repLenderLent").textContent = "₹" + totalLent.toLocaleString();
+      document.getElementById("repLenderProfit").textContent = "₹" + totalProfit.toLocaleString();
+      document.getElementById("repLenderTotal").textContent = "₹" + (totalLent + totalProfit).toLocaleString();
+      document.getElementById("repLenderRepaid").textContent = "₹" + totalRepaid.toLocaleString();
+    }
+
+    function renderBorrowerReport() {
+      const borrowerName = document.getElementById("reportBorrowerSelect").value;
+      const sumGrid = document.getElementById("borrowerReportSummary");
+      const tableWrapper = document.getElementById("borrowerReportTableWrapper");
+      const tbody = document.getElementById("repBorrowerBody");
+
+      if (!borrowerName) {
+        sumGrid.style.display = "none";
+        tableWrapper.style.display = "none";
+        return;
+      }
+
+      sumGrid.style.display = "grid";
+      tableWrapper.style.display = "block";
+      tbody.innerHTML = "";
+
+      const bLoans = records.filter(r => r.name === borrowerName);
+      let totalBorrowed = 0, totalProfit = 0, totalRepaid = 0;
+
+      bLoans.forEach((r, idx) => {
+        const spTotal = getLoanSmallProfitsTotal(r.id);
+        const profitEarned = r.profit + spTotal;
+        const totalDue = r.principal + profitEarned;
+        const balance = Math.max(0, totalDue - r.repaid);
+        const isCleared = balance <= 0;
+
+        totalBorrowed += r.principal;
+        totalProfit += profitEarned;
+        totalRepaid += r.repaid;
+
+        tbody.innerHTML += `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><span class="badge badge-lender">${r.lender}</span></td>
+            <td>${r.dateGiven}</td>
+            <td>₹${r.principal.toLocaleString()}</td>
+            <td>₹${profitEarned.toLocaleString()}</td>
+            <td>₹${totalDue.toLocaleString()}</td>
+            <td style="color: var(--success);">₹${r.repaid.toLocaleString()}</td>
+            <td style="color: ${balance > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight: bold;">₹${balance.toLocaleString()}</td>
+            <td><span class="badge ${isCleared ? 'badge-cleared' : 'badge-active'}">${isCleared ? 'Cleared' : 'Active'}</span></td>
+          </tr>
+        `;
+      });
+
+      document.getElementById("repBorrowerBorrowed").textContent = "₹" + totalBorrowed.toLocaleString();
+      document.getElementById("repBorrowerProfit").textContent = "₹" + totalProfit.toLocaleString();
+      document.getElementById("repBorrowerTotal").textContent = "₹" + (totalBorrowed + totalProfit).toLocaleString();
+      document.getElementById("repBorrowerRepaid").textContent = "₹" + totalRepaid.toLocaleString();
+    }
+
+    function renderConsolidatedReport() {
+      const tbody = document.getElementById("conBody");
+      tbody.innerHTML = "";
+
+      let cLent = 0, cProfit = 0, cRepaid = 0;
+
+      records.forEach((r, idx) => {
+        const spTotal = getLoanSmallProfitsTotal(r.id);
+        const profitEarned = r.profit + spTotal;
+        const totalDue = r.principal + profitEarned;
+        const balance = Math.max(0, totalDue - r.repaid);
+        const isCleared = balance <= 0;
+
+        cLent += r.principal;
+        cProfit += profitEarned;
+        cRepaid += r.repaid;
+
+        tbody.innerHTML += `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><span class="badge badge-lender">${r.lender}</span></td>
+            <td><strong>${r.name}</strong></td>
+            <td>${r.dateGiven}</td>
+            <td>₹${r.principal.toLocaleString()}</td>
+            <td>₹${profitEarned.toLocaleString()}</td>
+            <td>₹${totalDue.toLocaleString()}</td>
+            <td style="color: var(--success);">₹${r.repaid.toLocaleString()}</td>
+            <td style="color: ${balance > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight: bold;">₹${balance.toLocaleString()}</td>
+            <td><span class="badge ${isCleared ? 'badge-cleared' : 'badge-active'}">${isCleared ? 'Cleared' : 'Active'}</span></td>
+          </tr>
+        `;
+      });
+
+      document.getElementById("conLent").textContent = "₹" + cLent.toLocaleString();
+      document.getElementById("conProfit").textContent = "₹" + cProfit.toLocaleString();
+      document.getElementById("conTotal").textContent = "₹" + (cLent + cProfit).toLocaleString();
+      document.getElementById("conRepaid").textContent = "₹" + cRepaid.toLocaleString();
+    }
+
+    function populateInternalDropdowns() {
+      const fromSelect = document.getElementById("internalLenderFrom");
+      const toSelect = document.getElementById("internalLenderTo");
+      fromSelect.innerHTML = `<option value="">-- Select Creditor Lender --</option>`;
+      toSelect.innerHTML = `<option value="">-- Select Borrower Lender --</option>`;
+      lenders.forEach((l) => {
+        fromSelect.add(new Option(l.name, l.name));
+        toSelect.add(new Option(l.name, l.name));
+      });
+    }
+
+    function populateSmallProfitDropdowns() {
+      const spBorrowerSelect = document.getElementById("spBorrowerSelect");
+      const spBorrowerFilter = document.getElementById("spBorrowerFilter");
+      const currentSpFilter = spBorrowerFilter.value;
+
+      spBorrowerSelect.innerHTML = `<option value="">-- Select Borrower --</option>`;
+      spBorrowerFilter.innerHTML = `<option value="ALL">All Borrowers</option>`;
+
+      [...borrowers].sort((a, b) => a.name.localeCompare(b.name)).forEach((b) => {
+        spBorrowerSelect.add(new Option(b.name, b.name));
+        spBorrowerFilter.add(new Option(b.name, b.name));
+      });
+      spBorrowerFilter.value = currentSpFilter || "ALL";
+      onSpBorrowerSelectChange();
+    }
+
+    function onSpBorrowerSelectChange() {
+      const selectedBorrower = document.getElementById("spBorrowerSelect").value;
+      const spLoanSelect = document.getElementById("spLoanSelect");
+      spLoanSelect.innerHTML = `<option value="">-- Select Active Loan / Lender --</option>`;
+      if (!selectedBorrower) return;
+
+      records.filter((r) => r.name === selectedBorrower).forEach((r) => {
+        const totalDue = r.principal + r.profit + getLoanSmallProfitsTotal(r.id);
+        const balance = Math.max(0, totalDue - r.repaid);
+        spLoanSelect.add(new Option(`Lender: ${r.lender} | Principal: ₹${r.principal.toLocaleString()} | Balance Due: ₹${balance.toLocaleString()}`, r.id));
+      });
+    }
+
+    function onBorrowerSelectChange() {
+      const selectedName = document.getElementById("borrowerSelect").value;
+      const b = borrowers.find((item) => item.name === selectedName);
+      document.getElementById("contact").value = b ? b.phone || "" : "";
+      document.getElementById("panCard").value = b ? b.pan || "" : "";
+    }
+
+    // Form Submissions
+    document.getElementById("smallProfitForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!isAdmin) return alert("Admin privileges required.");
+      const borrowerVal = document.getElementById("spBorrowerSelect").value;
+      const loanIdVal = Number(document.getElementById("spLoanSelect").value);
+      const amountVal = parseFloat(document.getElementById("spAmount").value) || 0;
+      const dateVal = document.getElementById("spDate").value;
+      const descVal = document.getElementById("spDescription").value.trim();
+      const isReceived = document.querySelector('input[name="spReceived"]:checked').value === "yes";
+
+      const loanRecord = records.find((r) => r.id === loanIdVal);
+      if (!loanRecord) return alert("Invalid loan selected.");
+
+      if (isReceived) {
+        const file = document.getElementById("spProof").files[0];
+        const methodVal = document.getElementById("spMethod").value;
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (ev) => saveSmallProfitRecord(loanIdVal, borrowerVal, loanRecord.lender, amountVal, dateVal, descVal, true, methodVal, ev.target.result);
+          reader.readAsDataURL(file);
+        } else {
+          saveSmallProfitRecord(loanIdVal, borrowerVal, loanRecord.lender, amountVal, dateVal, descVal, true, methodVal, "");
+        }
+      } else {
+        saveSmallProfitRecord(loanIdVal, borrowerVal, loanRecord.lender, amountVal, dateVal, descVal, false, "Pending", "");
+      }
+    });
+
+    function saveSmallProfitRecord(loanId, borrower, lender, amount, date, description, isReceived, method, proofUrl) {
+      smallProfits.unshift({
+        id: Date.now(),
+        loanId,
+        borrower,
+        lender,
+        amount,
+        date,
+        description,
+        isReceived,
+        method,
+        proof: proofUrl,
+        isFrozen: true,
+        assignedUserId: document.getElementById("spAssignedUser").value ? Number(document.getElementById("spAssignedUser").value) : null
+      });
+      if (isReceived) {
+        transactionLogs.unshift({
+          id: Date.now() + 1,
+          loanId,
+          timestamp: getCurrentTimestamp(),
+          type: "INFLOW",
+          lender,
+          borrower,
+          category: "Small Profit Payout (Received)",
+          method,
+          principal: 0,
+          profit: amount,
+          total: amount,
+          notes: `Small Profit Received: ${description}`,
+          proof: proofUrl,
+          assignedUserId: document.getElementById("spAssignedUser").value ? Number(document.getElementById("spAssignedUser").value) : null
+        });
+      }
+      saveData();
+      document.getElementById("smallProfitForm").reset();
+      document.getElementById("spDate").valueAsDate = new Date();
+      document.querySelector('input[name="spReceived"][value="no"]').checked = true;
+      toggleSpReceivedFields(false);
+    }
+
+    document.getElementById("loanForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!isAdmin) return alert("Admin privileges required.");
+      const lenderVal = document.getElementById("lenderSelect").value;
+      const borrowerVal = document.getElementById("borrowerSelect").value;
+      const file = document.getElementById("paymentProof").files[0];
+
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (ev) => saveNewLoan(lenderVal, borrowerVal, ev.target.result);
+        reader.readAsDataURL(file);
+      } else {
+        saveNewLoan(lenderVal, borrowerVal, "");
+      }
+    });
+
+    function saveNewLoan(lenderVal, borrowerVal, proofDataUrl) {
+      const bObj = borrowers.find((b) => b.name === borrowerVal);
+      const principalVal = parseFloat(document.getElementById("principal").value) || 0;
+      const profitVal = 0;
+      const methodVal = document.getElementById("paymentMethod").value;
+      const dateVal = document.getElementById("dateGiven").value;
+      const loanId = Date.now();
+
+      records.unshift({
+        id: loanId,
+        lender: lenderVal,
+        name: borrowerVal,
+        contact: bObj ? bObj.phone : document.getElementById("contact").value.trim(),
+        panCard: bObj ? bObj.pan : document.getElementById("panCard").value.trim().toUpperCase(),
+        principal: principalVal,
+        profit: profitVal,
+        paymentMethod: methodVal,
+        proof: proofDataUrl,
+        repaid: 0,
+        dateGiven: dateVal,
+        isFrozen: true,
+        assignedUserId: document.getElementById("loanAssignedUser").value ? Number(document.getElementById("loanAssignedUser").value) : null
+      });
+
+      transactionLogs.unshift({
+        id: Date.now() + 1,
+        loanId,
+        timestamp: dateVal + " 00:00:00",
+        type: "OUTFLOW",
+        lender: lenderVal,
+        borrower: borrowerVal,
+        category: "Principal Disbursement",
+        method: methodVal,
+        principal: principalVal,
+        profit: 0,
+        total: principalVal,
+        notes: "Initial Loan Disbursed",
+        proof: proofDataUrl,
+        assignedUserId: document.getElementById("loanAssignedUser").value ? Number(document.getElementById("loanAssignedUser").value) : null
+      });
+
+      saveData();
+      document.getElementById("loanForm").reset();
+      
+      document.getElementById("dateGiven").valueAsDate = new Date();
+    }
+
+    document.getElementById("borrowerForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!isAdmin) return alert("Admin privileges required.");
+      const name = document.getElementById("bName").value.trim();
+      if (borrowers.some((b) => b.name.toLowerCase() === name.toLowerCase())) return alert("Borrower already exists.");
+      borrowers.push({
+        id: Date.now(),
+        name,
+        pan: document.getElementById("bPan").value.trim().toUpperCase(),
+        phone: document.getElementById("bPhone").value.trim(),
+        address: document.getElementById("bAddress").value.trim(),
+        isFrozen: true
+      });
+      saveData();
+      this.reset();
+    });
+
+    document.getElementById("lenderForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!isAdmin) return alert("Admin privileges required.");
+      const name = document.getElementById("lenderName").value.trim();
+      if (lenders.some((l) => l.name.toLowerCase() === name.toLowerCase())) return alert("Lender already exists.");
+      lenders.push({
+        id: Date.now(),
+        name,
+        phone: document.getElementById("lenderPhone").value.trim(),
+        
+        isFrozen: true
+      });
+      saveData();
+      this.reset();
+      
+    });
+
+    document.getElementById("userForm").addEventListener("submit", async function (e) {
+      e.preventDefault(); if(!isAdmin) return alert('Admin privileges required.');
+      const username=document.getElementById('newUsername').value.trim(); const password=document.getElementById('newPassword').value; const role=document.getElementById('newUserRole').value;
+      try { await api('/api/users',{method:'POST',body:JSON.stringify({username,password,role})}); users=await api('/api/users'); this.reset(); populateAssignmentDropdowns(); renderUsersPage(); alert('User created successfully!'); }
+      catch(err){alert(err.message);}
+    });
+
+    document.getElementById("internalForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!isAdmin) return alert("Admin privileges required.");
+      const fromLender = document.getElementById("internalLenderFrom").value;
+      const toLender = document.getElementById("internalLenderTo").value;
+      if (fromLender === toLender) return alert("Cannot lend to self.");
+      const file = document.getElementById("internalProof").files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (ev) => saveInternalLoan(fromLender, toLender, ev.target.result);
+        reader.readAsDataURL(file);
+      } else {
+        saveInternalLoan(fromLender, toLender, "");
+      }
+    });
+
+    function saveInternalLoan(fromLender, toLender, proofDataUrl) {
+      const principalVal = parseFloat(document.getElementById("internalPrincipal").value) || 0;
+      const profitVal = parseFloat(document.getElementById("internalProfit").value) || 0;
+      const methodVal = document.getElementById("internalMethod").value;
+      const dateVal = document.getElementById("internalDate").value;
+      const recordId = Date.now();
+
+      internalRecords.unshift({
+        id: recordId,
+        lenderFrom: fromLender,
+        lenderTo: toLender,
+        principal: principalVal,
+        profit: profitVal,
+        method: methodVal,
+        dateGiven: dateVal,
+        proof: proofDataUrl,
+        repaid: 0,
+        isFrozen: true,
+        assignedUserId: document.getElementById("internalAssignedUser").value ? Number(document.getElementById("internalAssignedUser").value) : null
+      });
+
+      transactionLogs.unshift({
+        id: Date.now() + 1,
+        loanId: recordId,
+        timestamp: dateVal + " 00:00:00",
+        type: "OUTFLOW",
+        lender: fromLender,
+        borrower: `[Internal] ${toLender}`,
+        category: "Inter-Lender Transfer (Loan Out)",
+        method: methodVal,
+        principal: principalVal,
+        profit: 0,
+        total: principalVal,
+        notes: `Inter-lender loan to ${toLender}`,
+        proof: proofDataUrl,
+        assignedUserId: document.getElementById("internalAssignedUser").value ? Number(document.getElementById("internalAssignedUser").value) : null
+      });
+
+      saveData();
+      document.getElementById("internalForm").reset();
+      document.getElementById("internalProfit").value = 0;
+      document.getElementById("internalDate").valueAsDate = new Date();
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderTable() {
+      const tbody = document.getElementById("ledgerBody");
+      const search = document.getElementById("searchInput").value.toLowerCase();
+      const statusFilter = document.getElementById("statusFilter").value;
+      const lenderFilter = document.getElementById("lenderFilter").value;
+      const borrowerFilter = document.getElementById("borrowerFilter").value;
+      tbody.innerHTML = "";
+
+      let sumLent = 0, sumRepaid = 0, sumProfit = 0, sumPending = 0;
+
+      records.forEach((rec) => {
+        const bMaster = borrowers.find((b) => b.name === rec.name);
+        const displayContact = bMaster ? bMaster.phone : rec.contact;
+        const displayPan = bMaster ? bMaster.pan : rec.panCard;
+        const spTotal = getLoanSmallProfitsTotal(rec.id);
+        const totalProfitEarned = rec.profit + spTotal;
+        const totalDue = rec.principal + totalProfitEarned;
+        const balance = Math.max(0, totalDue - rec.repaid);
+        const isCleared = balance <= 0;
+        const isFrozen = rec.isFrozen === true;
+
+        if (!rec.name.toLowerCase().includes(search) && !(displayContact || "").toLowerCase().includes(search) && !(displayPan || "").toLowerCase().includes(search)) return;
+        if (lenderFilter !== "ALL" && rec.lender !== lenderFilter) return;
+        if (borrowerFilter !== "ALL" && rec.name !== borrowerFilter) return;
+        if (statusFilter === "ACTIVE" && (isCleared || isFrozen)) return;
+        if (statusFilter === "CLEARED" && !isCleared) return;
+        if (statusFilter === "FROZEN" && !isFrozen) return;
+
+        sumLent += rec.principal;
+        sumRepaid += rec.repaid;
+        sumProfit += totalProfitEarned;
+        sumPending += balance;
+
+        const proofHtml = rec.proof ? `<img src="${rec.proof}" class="proof-thumb" onclick="openImageModal('${rec.proof}')" />` : `-`;
+        const tr = document.createElement("tr");
+        if (isFrozen) tr.classList.add("row-frozen");
+
+        const canDelete = isAdmin && !isFrozen;
+
+        tr.innerHTML = `
+          <td>${records.indexOf(rec) + 1}</td>
+          <td><span class="badge badge-lender">${rec.lender}</span></td>
+          <td><strong>${rec.name}</strong></td>
+          <td>${displayContact || "-"}</td>
+          <td>${displayPan ? `<span class="pan-code">${displayPan}</span>` : "-"}</td>
+          <td>${rec.dateGiven}</td>
+          <td><span class="badge badge-pay">${rec.paymentMethod}</span></td>
+          <td>${proofHtml}</td>
+          <td>₹${rec.principal.toLocaleString()}</td>
+          <td>₹${rec.profit.toLocaleString()}</td>
+          <td style="color: var(--primary);">+₹${spTotal.toLocaleString()}</td>
+          <td><strong>₹${totalProfitEarned.toLocaleString()}</strong></td>
+          <td>₹${totalDue.toLocaleString()}</td>
+          <td style="color: var(--success);">₹${rec.repaid.toLocaleString()}</td>
+          <td style="color: ${balance > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight: bold;">₹${balance.toLocaleString()}</td>
+          <td><span class="badge ${isFrozen ? 'badge-frozen' : (isCleared ? 'badge-cleared' : 'badge-active')}">${isFrozen ? 'Frozen' : (isCleared ? 'Cleared' : 'Active')}</span></td>
+          <td class="actions-cell">
+            <button class="btn-success btn-sm" onclick="openModal(${rec.id})" ${!isAdmin ? 'disabled' : ''}>+ Return</button>
+            <button class="btn-warning btn-sm" onclick="toggleFreeze('EXTERNAL', ${rec.id})" ${!isAdmin ? 'disabled' : ''}>${isFrozen ? 'Unfreeze' : 'Freeze'}</button>
+            <button class="btn-danger btn-sm" onclick="promptDelete(${rec.id}, 'EXTERNAL')" ${!canDelete ? 'disabled' : ''} title="${isFrozen ? 'Unfreeze first to delete' : 'Delete entry'}">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("totalLent").textContent = "₹" + sumLent.toLocaleString();
+      document.getElementById("totalRepaid").textContent = "₹" + sumRepaid.toLocaleString();
+      document.getElementById("totalProfit").textContent = "₹" + sumProfit.toLocaleString();
+      document.getElementById("totalPending").textContent = "₹" + sumPending.toLocaleString();
+    }
+
+    function renderProfitDetailsPage() {
+      const tbody = document.getElementById("smallProfitBody");
+      const search = document.getElementById("spSearchInput").value.toLowerCase();
+      const bFilter = document.getElementById("spBorrowerFilter").value;
+      const sFilter = document.getElementById("spStatusFilter").value;
+      tbody.innerHTML = "";
+
+      smallProfits.forEach((sp, idx) => {
+        if (!sp.borrower.toLowerCase().includes(search) && !sp.description.toLowerCase().includes(search)) return;
+        if (bFilter !== "ALL" && sp.borrower !== bFilter) return;
+        if (sFilter === "RECEIVED" && !sp.isReceived) return;
+        if (sFilter === "PENDING" && sp.isReceived) return;
+
+        const isFrozen = sp.isFrozen === true;
+        const canDelete = isAdmin && !isFrozen;
+
+        const tr = document.createElement("tr");
+        if (isFrozen) tr.classList.add("row-frozen");
+
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td>${sp.date}</td>
+          <td><strong>${sp.borrower}</strong></td>
+          <td><span class="badge badge-lender">${sp.lender}</span></td>
+          <td style="color: var(--primary); font-weight: 600;">₹${sp.amount.toLocaleString()}</td>
+          <td>${sp.description}</td>
+          <td><span class="badge ${sp.isReceived ? 'badge-received' : 'badge-pending-profit'}">${sp.isReceived ? 'Received' : 'Pending'}</span></td>
+          <td>${sp.method}</td>
+          <td>${sp.proof ? `<img src="${sp.proof}" class="proof-thumb" onclick="openImageModal('${sp.proof}')" />` : `-`}</td>
+          <td><span class="badge ${isFrozen ? 'badge-frozen' : 'badge-active'}">${isFrozen ? 'Frozen' : 'Unfrozen'}</span></td>
+          <td class="actions-cell">
+            <button class="btn-warning btn-sm" onclick="toggleFreeze('SMALL_PROFIT', ${sp.id})" ${!isAdmin ? 'disabled' : ''}>${isFrozen ? 'Unfreeze' : 'Freeze'}</button>
+            <button class="btn-danger btn-sm" onclick="promptDelete(${sp.id}, 'SMALL_PROFIT')" ${!canDelete ? 'disabled' : ''} title="${isFrozen ? 'Unfreeze first to delete' : 'Delete entry'}">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderInternalTable() {
+      const tbody = document.getElementById("internalBody");
+      tbody.innerHTML = "";
+      internalRecords.forEach((rec, idx) => {
+        const totalDue = rec.principal + rec.profit;
+        const balance = Math.max(0, totalDue - rec.repaid);
+        const isFrozen = rec.isFrozen === true;
+        const canDelete = isAdmin && !isFrozen;
+
+        const tr = document.createElement("tr");
+        if (isFrozen) tr.classList.add("row-frozen");
+
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td><span class="badge badge-lender">${rec.lenderFrom}</span></td>
+          <td><span class="badge badge-internal">${rec.lenderTo}</span></td>
+          <td>${rec.dateGiven}</td>
+          <td><span class="badge badge-pay">${rec.method}</span></td>
+          <td>${rec.proof ? `<img src="${rec.proof}" class="proof-thumb" onclick="openImageModal('${rec.proof}')" />` : `-`}</td>
+          <td>₹${rec.principal.toLocaleString()}</td>
+          <td>₹${rec.profit.toLocaleString()}</td>
+          <td>₹${totalDue.toLocaleString()}</td>
+          <td style="color: var(--success);">₹${rec.repaid.toLocaleString()}</td>
+          <td style="color: ${balance > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight: bold;">₹${balance.toLocaleString()}</td>
+          <td><span class="badge ${isFrozen ? 'badge-frozen' : (balance <= 0 ? 'badge-cleared' : 'badge-active')}">${isFrozen ? 'Frozen' : (balance <= 0 ? 'Cleared' : 'Active')}</span></td>
+          <td class="actions-cell">
+            <button class="btn-success btn-sm" onclick="openInternalModal(${rec.id})" ${!isAdmin ? 'disabled' : ''}>+ Return</button>
+            <button class="btn-warning btn-sm" onclick="toggleFreeze('INTERNAL', ${rec.id})" ${!isAdmin ? 'disabled' : ''}>${isFrozen ? 'Unfreeze' : 'Freeze'}</button>
+            <button class="btn-danger btn-sm" onclick="promptDelete(${rec.id}, 'INTERNAL')" ${!canDelete ? 'disabled' : ''} title="${isFrozen ? 'Unfreeze first to delete' : 'Delete entry'}">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderBorrowersPage() {
+      const tbody = document.getElementById("borrowersBody");
+      const search = document.getElementById("borrowerSearchInput").value.toLowerCase();
+      tbody.innerHTML = "";
+
+      borrowers.forEach((b, idx) => {
+        if (!b.name.toLowerCase().includes(search) && !(b.pan || "").toLowerCase().includes(search) && !(b.phone || "").toLowerCase().includes(search) && !(b.address || "").toLowerCase().includes(search)) return;
+
+        const bLoans = records.filter(r => r.name === b.name);
+        const totalBorrowed = bLoans.reduce((s, r) => s + r.principal, 0);
+        const totalRepaid = bLoans.reduce((s, r) => s + r.repaid, 0);
+        const totalProfit = bLoans.reduce((s, r) => s + r.profit + getLoanSmallProfitsTotal(r.id), 0);
+        const pendingBalance = Math.max(0, totalBorrowed + totalProfit - totalRepaid);
+        const activeCount = bLoans.filter(r => (r.principal + r.profit + getLoanSmallProfitsTotal(r.id) - r.repaid) > 0).length;
+
+        const isFrozen = b.isFrozen === true;
+        const canDelete = isAdmin && !isFrozen;
+
+        const tr = document.createElement("tr");
+        if (isFrozen) tr.classList.add("row-frozen");
+
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td><strong>${b.name}</strong></td>
+          <td>${b.pan ? `<span class="pan-code">${b.pan}</span>` : "-"}</td>
+          <td>${b.phone || "-"}</td>
+          <td>${b.address || "-"}</td>
+          <td>${activeCount}</td>
+          <td>₹${totalBorrowed.toLocaleString()}</td>
+          <td style="color: var(--success);">₹${totalRepaid.toLocaleString()}</td>
+          <td style="color: var(--primary);">₹${totalProfit.toLocaleString()}</td>
+          <td style="color: ${pendingBalance > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight: bold;">₹${pendingBalance.toLocaleString()}</td>
+          <td><span class="badge ${isFrozen ? 'badge-frozen' : 'badge-active'}">${isFrozen ? 'Frozen' : 'Unfrozen'}</span></td>
+          <td class="actions-cell">
+            <button class="btn-primary btn-sm" onclick="openEditBorrowerModal(${b.id})" ${!isAdmin ? 'disabled' : ''}>Edit</button>
+            <button class="btn-warning btn-sm" onclick="toggleFreeze('BORROWER', ${b.id})" ${!isAdmin ? 'disabled' : ''}>${isFrozen ? 'Unfreeze' : 'Freeze'}</button>
+            <button class="btn-danger btn-sm" onclick="promptDelete(${b.id}, 'BORROWER')" ${!canDelete ? 'disabled' : ''} title="${isFrozen ? 'Unfreeze first to delete' : 'Delete borrower'}">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderLendersPage() {
+      const tbody = document.getElementById("lendersBody");
+      tbody.innerHTML = "";
+      lenders.forEach((l, idx) => {
+        const lLoans = records.filter(r => r.lender === l.name);
+        const totalLent = lLoans.reduce((s, r) => s + r.principal, 0);
+        const totalRepaid = lLoans.reduce((s, r) => s + r.repaid, 0);
+        const totalProfit = lLoans.reduce((s, r) => s + r.profit + getLoanSmallProfitsTotal(r.id), 0);
+        const pendingBalance = Math.max(0, totalLent + totalProfit - totalRepaid);
+        const activeCount = lLoans.filter(r => (r.principal + r.profit + getLoanSmallProfitsTotal(r.id) - r.repaid) > 0).length;
+
+        const isFrozen = l.isFrozen === true;
+        const canDelete = isAdmin && !isFrozen;
+
+        const tr = document.createElement("tr");
+        if (isFrozen) tr.classList.add("row-frozen");
+
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td><strong>${l.name}</strong></td>
+          <td>${l.phone || "-"}</td>
+          <td>${activeCount}</td>
+          
+          <td>₹${totalLent.toLocaleString()}</td>
+          <td style="color: var(--primary);">₹${totalProfit.toLocaleString()}</td>
+          <td style="color: var(--success);">₹${totalRepaid.toLocaleString()}</td>
+          <td style="color: ${pendingBalance > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight: bold;">₹${pendingBalance.toLocaleString()}</td>
+          <td><span class="badge ${isFrozen ? 'badge-frozen' : 'badge-active'}">${isFrozen ? 'Frozen' : 'Unfrozen'}</span></td>
+          <td class="actions-cell">
+            <button class="btn-warning btn-sm" onclick="toggleFreeze('LENDER', ${l.id})" ${!isAdmin ? 'disabled' : ''}>${isFrozen ? 'Unfreeze' : 'Freeze'}</button>
+            <button class="btn-danger btn-sm" onclick="promptDelete(${l.id}, 'LENDER')" ${!canDelete ? 'disabled' : ''} title="${isFrozen ? 'Unfreeze first to delete' : 'Delete lender'}">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderUsersPage() {
+      const tbody = document.getElementById("usersBody");
+      tbody.innerHTML = "";
+      users.forEach((u, idx) => {
+        const isFrozen = u.isFrozen === true;
+        const canDelete = isAdmin && !isFrozen && u.username !== "admin";
+
+        const tr = document.createElement("tr");
+        if (isFrozen) tr.classList.add("row-frozen");
+
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td><strong>${u.username}</strong></td>
+          <td><span class="badge ${u.role === 'ADMIN' ? 'badge-cleared' : 'badge-pay'}">${u.role}</span></td>
+          <td><span class="badge ${isFrozen ? 'badge-frozen' : 'badge-active'}">${isFrozen ? 'Frozen' : 'Unfrozen'}</span></td>
+          <td class="actions-cell">
+            <button class="btn-warning btn-sm" onclick="toggleFreeze('USER', ${u.id})" ${!isAdmin ? 'disabled' : ''}>${isFrozen ? 'Unfreeze' : 'Freeze'}</button>
+            <button class="btn-danger btn-sm" onclick="promptDelete(${u.id}, 'USER')" ${!canDelete ? 'disabled' : ''} title="${u.username === 'admin' ? 'Cannot delete default admin' : (isFrozen ? 'Unfreeze first' : 'Delete user')}">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderLogsPage() {
+      const tbody = document.getElementById("logsBody");
+      const search = document.getElementById("logSearchInput").value.toLowerCase();
+      const typeFilter = document.getElementById("logTypeFilter").value;
+      tbody.innerHTML = "";
+
+      transactionLogs.forEach((l, idx) => {
+        if (typeFilter !== "ALL" && l.type !== typeFilter) return;
+        if (!l.lender.toLowerCase().includes(search) && !l.borrower.toLowerCase().includes(search) && !(l.notes || "").toLowerCase().includes(search)) return;
+
+        tbody.innerHTML += `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${l.timestamp}</td>
+            <td><span class="badge ${l.type === 'OUTFLOW' ? 'badge-outflow' : 'badge-inflow'}">${l.type}</span></td>
+            <td>${l.lender}</td>
+            <td>${l.borrower}</td>
+            <td>${l.category}</td>
+            <td><span class="badge badge-pay">${l.method}</span></td>
+            <td>${l.proof ? `<img src="${l.proof}" class="proof-thumb" onclick="openImageModal('${l.proof}')" />` : `-`}</td>
+            <td>₹${(l.principal || 0).toLocaleString()}</td>
+            <td>₹${(l.profit || 0).toLocaleString()}</td>
+            <td><strong>₹${(l.total || 0).toLocaleString()}</strong></td>
+            <td>${l.notes || "-"}</td>
+          </tr>
+        `;
+      });
+    }
+
+    function renderDeletedLogsPage() {
+      const tbody = document.getElementById("deletedLogsBody");
+      const search = document.getElementById("deletedSearchInput").value.toLowerCase();
+      tbody.innerHTML = "";
+
+      if (deletedLogs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color: var(--muted); padding: 20px;">No deleted entries logged yet.</td></tr>`;
+        return;
+      }
+
+      deletedLogs.forEach((l, idx) => {
+        if (
+          !(l.lender || "").toLowerCase().includes(search) &&
+          !(l.borrower || "").toLowerCase().includes(search) &&
+          !(l.recordType || "").toLowerCase().includes(search) &&
+          !(l.reason || "").toLowerCase().includes(search)
+        ) return;
+
+        tbody.innerHTML += `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${l.timestamp}</td>
+            <td><span class="badge badge-deleted">${l.recordType}</span></td>
+            <td>${l.lender || "-"}</td>
+            <td><strong>${l.borrower || "-"}</strong></td>
+            <td>₹${(l.principal || 0).toLocaleString()}</td>
+            <td>₹${(l.profit || 0).toLocaleString()}</td>
+            <td>${l.originalDate || "-"}</td>
+            <td style="color: var(--danger); font-weight: 500;">${l.reason}</td>
+          </tr>
+        `;
+      });
+    }
+
+    // ==================== UNIFIED FREEZE / UNFREEZE HANDLER ====================
+    async function toggleFreeze(type, id) {
+      if (!isAdmin) return alert("Admin authentication required to freeze or unfreeze entries.");
+      let target = null;
+      if (type === "EXTERNAL") target = records.find(r => r.id === id);
+      else if (type === "SMALL_PROFIT") target = smallProfits.find(sp => sp.id === id);
+      else if (type === "INTERNAL") target = internalRecords.find(ir => ir.id === id);
+      else if (type === "BORROWER") target = borrowers.find(b => b.id === id);
+      else if (type === "LENDER") target = lenders.find(l => l.id === id);
+      else if (type === "USER") target = users.find(u => u.id === id);
+
+      if (target) {
+        target.isFrozen = !target.isFrozen;
+        if(type==='USER') { try { await api(`/api/users/${id}`,{method:'PATCH',body:JSON.stringify({isFrozen:target.isFrozen})}); users=await api('/api/users'); populateAssignmentDropdowns(); renderUsersPage(); } catch(e){alert(e.message);} }
+        else saveData();
+      }
+    }
+
+    // ==================== DELETION & CASCADE AUDIT LOGGING ====================
+    function promptDelete(id, type) {
+      if (!isAdmin) return alert("Admin authentication required to delete entries.");
+
+      let item = null;
+      if (type === "EXTERNAL") item = records.find(r => r.id === id);
+      else if (type === "SMALL_PROFIT") item = smallProfits.find(sp => sp.id === id);
+      else if (type === "INTERNAL") item = internalRecords.find(ir => ir.id === id);
+      else if (type === "BORROWER") item = borrowers.find(b => b.id === id);
+      else if (type === "LENDER") item = lenders.find(l => l.id === id);
+      else if (type === "USER") item = users.find(u => u.id === id);
+
+      if (!item) return;
+      if (item.isFrozen) {
+        return alert("This entry is currently FROZEN. Please click 'Unfreeze' first before deleting.");
+      }
+
+      const noticeEl = document.getElementById("deleteCascadeNotice");
+      if (type === "EXTERNAL") {
+        const linkedSpCount = smallProfits.filter(sp => sp.loanId == id).length;
+        noticeEl.textContent = linkedSpCount > 0 
+          ? `⚠️ Notice: Deleting this Loan Ledger entry will also automatically delete ${linkedSpCount} linked Small Profit entr${linkedSpCount > 1 ? 'ies' : 'y'} and log all of them in Deleted Entry Logs.`
+          : "";
+      } else {
+        noticeEl.textContent = "";
+      }
+
+      document.getElementById("deleteTargetId").value = id;
+      document.getElementById("deleteTargetType").value = type;
+      document.getElementById("deleteReasonInput").value = "";
+      document.getElementById("deleteReasonModal").classList.add("open");
+      setTimeout(() => document.getElementById("deleteReasonInput").focus(), 100);
+    }
+
+    function closeDeleteReasonModal() {
+      document.getElementById("deleteReasonModal").classList.remove("open");
+    }
+
+    async function confirmDeleteWithReason() {
+      if (!isAdmin) return alert("Admin privileges required.");
+      const id = Number(document.getElementById("deleteTargetId").value);
+      const type = document.getElementById("deleteTargetType").value;
+      const reason = document.getElementById("deleteReasonInput").value.trim();
+
+      if (!reason) return alert("Please enter a reason for deletion.");
+      const delTimestamp = getCurrentTimestamp();
+
+      if (type === "EXTERNAL") {
+        const rec = records.find(r => r.id === id);
+        if (rec) {
+          deletedLogs.unshift({
+            id: Date.now(),
+            timestamp: delTimestamp,
+            recordType: "Loan Ledger Entry",
+            lender: rec.lender,
+            borrower: rec.name,
+            principal: rec.principal,
+            profit: rec.profit + getLoanSmallProfitsTotal(rec.id),
+            originalDate: rec.dateGiven,
+            reason: reason,
+            assignedUserId: rec.assignedUserId || null
+          });
+
+          const linkedProfits = smallProfits.filter(sp => sp.loanId == id);
+          linkedProfits.forEach((sp, index) => {
+            deletedLogs.unshift({
+              id: Date.now() + index + 1,
+              timestamp: delTimestamp,
+              recordType: "Small Profit (Auto-Deleted with Loan)",
+              lender: sp.lender,
+              borrower: sp.borrower,
+              principal: 0,
+              profit: sp.amount,
+              originalDate: sp.date,
+              reason: `Auto-deleted because parent loan (₹${rec.principal.toLocaleString()}) was deleted. Admin Reason: ${reason}`,
+              assignedUserId: sp.assignedUserId || rec.assignedUserId || null
+            });
+          });
+
+          smallProfits = smallProfits.filter(sp => sp.loanId != id);
+          records = records.filter(r => r.id !== id);
+        }
+      } else if (type === "SMALL_PROFIT") {
+        const sp = smallProfits.find(s => s.id === id);
+        if (sp) {
+          deletedLogs.unshift({
+            id: Date.now(),
+            timestamp: delTimestamp,
+            recordType: "Small Profit Entry",
+            lender: sp.lender,
+            borrower: sp.borrower,
+            principal: 0,
+            profit: sp.amount,
+            originalDate: sp.date,
+            reason: reason
+          });
+          smallProfits = smallProfits.filter(s => s.id !== id);
+        }
+      } else if (type === "INTERNAL") {
+        const ir = internalRecords.find(i => i.id === id);
+        if (ir) {
+          deletedLogs.unshift({
+            id: Date.now(),
+            timestamp: delTimestamp,
+            recordType: "Inter-Lender Loan",
+            lender: ir.lenderFrom,
+            borrower: ir.lenderTo,
+            principal: ir.principal,
+            profit: ir.profit,
+            originalDate: ir.dateGiven,
+            reason: reason
+          });
+          internalRecords = internalRecords.filter(i => i.id !== id);
+        }
+      } else if (type === "BORROWER") {
+        const b = borrowers.find(item => item.id === id);
+        if (b) {
+          deletedLogs.unshift({
+            id: Date.now(),
+            timestamp: delTimestamp,
+            recordType: "Borrower Profile",
+            lender: "-",
+            borrower: b.name,
+            principal: 0,
+            profit: 0,
+            originalDate: "-",
+            reason: reason
+          });
+          borrowers = borrowers.filter(item => item.id !== id);
+        }
+      } else if (type === "LENDER") {
+        const l = lenders.find(item => item.id === id);
+        if (l) {
+          deletedLogs.unshift({
+            id: Date.now(),
+            timestamp: delTimestamp,
+            recordType: "Lender Profile",
+            lender: l.name,
+            borrower: "-",
+            principal: l.contribution || 0,
+            profit: 0,
+            originalDate: "-",
+            reason: reason
+          });
+          lenders = lenders.filter(item => item.id !== id);
+        }
+      } else if (type === "USER") {
+        const u = users.find(item => item.id === id);
+        if (u) {
+          try { await api(`/api/users/${id}`,{method:'DELETE'}); } catch(e){ return alert(e.message); }
+          deletedLogs.unshift({
+            id: Date.now(),
+            timestamp: delTimestamp,
+            recordType: "User Account",
+            lender: "-",
+            borrower: u.username,
+            principal: 0,
+            profit: 0,
+            originalDate: "-",
+            reason: reason
+          });
+          users = users.filter(item => item.id !== id);
+        }
+      }
+
+      if(type==='USER') { try { await api('/api/data',{method:'PUT',body:JSON.stringify({records,smallProfits,internalRecords,lenders,borrowers,transactionLogs,deletedLogs})}); } catch(e){alert(e.message);} users=await api('/api/users'); populateAssignmentDropdowns(); renderUsersPage(); }
+      else saveData();
+      closeDeleteReasonModal();
+    }
+
+    // ==================== REPAYMENT & EDIT MODALS ====================
+    function openModal(id) {
+      if (!isAdmin) return alert("Admin required.");
+      const rec = records.find(r => r.id === id);
+      if (!rec) return;
+      document.getElementById("editId").value = id;
+      document.getElementById("editLenderSelect").value = rec.lender;
+      document.getElementById("editBorrowerSelect").value = rec.name;
+      document.getElementById("addRepayment").value = 0;
+      document.getElementById("addProfit").value = 0;
+      document.getElementById("editNotes").value = "";
+      document.getElementById("updateModal").classList.add("open");
+    }
+    function closeModal() { document.getElementById("updateModal").classList.remove("open"); }
+    function saveUpdate() {
+      const id = Number(document.getElementById("editId").value);
+      const rep = parseFloat(document.getElementById("addRepayment").value) || 0;
+      const prof = parseFloat(document.getElementById("addProfit").value) || 0;
+      const method = document.getElementById("editPaymentMethod").value;
+      const notes = document.getElementById("editNotes").value.trim();
+      const file = document.getElementById("editPaymentProof").files[0];
+
+      const rec = records.find(r => r.id === id);
+      if (!rec) return;
+
+      const finishUpdate = (proofUrl) => {
+        rec.lender = document.getElementById("editLenderSelect").value || rec.lender;
+        rec.name = document.getElementById("editBorrowerSelect").value || rec.name;
+        rec.repaid += rep;
+        rec.profit += prof;
+
+        if (rep > 0 || prof > 0) {
+          transactionLogs.unshift({
+            id: Date.now(),
+            loanId: id,
+            timestamp: getCurrentTimestamp(),
+            type: "INFLOW",
+            lender: rec.lender,
+            borrower: rec.name,
+            category: "Loan Return / Profit Inflow",
+            method: method,
+            principal: rep,
+            profit: prof,
+            total: rep + prof,
+            notes: notes || "Repayment / Profit Received",
+            proof: proofUrl,
+            assignedUserId: rec.assignedUserId || null
+          });
+        }
+        saveData();
+        closeModal();
+      };
+
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (ev) => finishUpdate(ev.target.result);
+        reader.readAsDataURL(file);
+      } else {
+        finishUpdate("");
+      }
+    }
+
+    function openInternalModal(id) {
+      if (!isAdmin) return alert("Admin required.");
+      document.getElementById("editInternalId").value = id;
+      document.getElementById("addInternalRepayment").value = 0;
+      document.getElementById("addInternalProfit").value = 0;
+      document.getElementById("editInternalNotes").value = "";
+      document.getElementById("internalUpdateModal").classList.add("open");
+    }
+    function closeInternalModal() { document.getElementById("internalUpdateModal").classList.remove("open"); }
+    function saveInternalUpdate() {
+      const id = Number(document.getElementById("editInternalId").value);
+      const rep = parseFloat(document.getElementById("addInternalRepayment").value) || 0;
+      const prof = parseFloat(document.getElementById("addInternalProfit").value) || 0;
+      const method = document.getElementById("editInternalMethod").value;
+      const notes = document.getElementById("editInternalNotes").value.trim();
+      const file = document.getElementById("editInternalProof").files[0];
+
+      const rec = internalRecords.find(r => r.id === id);
+      if (!rec) return;
+
+      const finishInternalUpdate = (proofUrl) => {
+        rec.repaid += rep;
+        rec.profit += prof;
+        if (rep > 0 || prof > 0) {
+          transactionLogs.unshift({
+            id: Date.now(),
+            loanId: id,
+            timestamp: getCurrentTimestamp(),
+            type: "INFLOW",
+            lender: rec.lenderFrom,
+            borrower: `[Internal] ${rec.lenderTo}`,
+            category: "Inter-Lender Return",
+            method: method,
+            principal: rep,
+            profit: prof,
+            total: rep + prof,
+            notes: notes || `Return from ${rec.lenderTo}`,
+            proof: proofUrl,
+            assignedUserId: rec.assignedUserId || null
+          });
+        }
+        saveData();
+        closeInternalModal();
+      };
+
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (ev) => finishInternalUpdate(ev.target.result);
+        reader.readAsDataURL(file);
+      } else {
+        finishInternalUpdate("");
+      }
+    }
+
+    function openEditBorrowerModal(id) {
+      if (!isAdmin) return alert("Admin required.");
+      const b = borrowers.find(item => item.id === id);
+      if (!b) return;
+      document.getElementById("editBorrowerId").value = b.id;
+      document.getElementById("editBorrowerOldName").value = b.name;
+      document.getElementById("editBName").value = b.name;
+      document.getElementById("editBPan").value = b.pan || "";
+      document.getElementById("editBPhone").value = b.phone || "";
+      document.getElementById("editBAddress").value = b.address || "";
+      document.getElementById("editBorrowerModal").classList.add("open");
+    }
+    function closeEditBorrowerModal() { document.getElementById("editBorrowerModal").classList.remove("open"); }
+    function saveBorrowerEdit() {
+      const id = Number(document.getElementById("editBorrowerId").value);
+      const oldName = document.getElementById("editBorrowerOldName").value;
+      const newName = document.getElementById("editBName").value.trim();
+      const b = borrowers.find(item => item.id === id);
+      if (b) {
+        b.name = newName;
+        b.pan = document.getElementById("editBPan").value.trim().toUpperCase();
+        b.phone = document.getElementById("editBPhone").value.trim();
+        b.address = document.getElementById("editBAddress").value.trim();
+        records.forEach(r => { if (r.name === oldName) r.name = newName; });
+        smallProfits.forEach(sp => { if (sp.borrower === oldName) sp.borrower = newName; });
+        saveData();
+        closeEditBorrowerModal();
+      }
+    }
+
+    function openImageModal(url) {
+      document.getElementById("previewImageLarge").src = url;
+      document.getElementById("imageModal").classList.add("open");
+    }
+    function closeImageModal() { document.getElementById("imageModal").classList.remove("open"); }
+
+    function exportCSV() {
+      if (transactionLogs.length === 0) return alert("No logs to export.");
+      const headers = ["Timestamp", "Type", "Lender", "Borrower", "Category", "Method", "Principal", "Profit", "Total", "Notes"];
+      const rows = transactionLogs.map(l => [`"${l.timestamp}"`, `"${l.type}"`, `"${l.lender}"`, `"${l.borrower}"`, `"${l.category}"`, `"${l.method}"`, l.principal, l.profit, l.total, `"${l.notes}"`].join(","));
+      const link = document.createElement("a");
+      link.href = encodeURI("data:text/csv;charset=utf-8," + [headers.join(","), ...rows].join("\n"));
+      link.download = `transactions_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+    }
+
+    function backupJSON() {
+      const payload = { lenders, borrowers, records, smallProfits, internalRecords, transactionLogs, deletedLogs, users, currentUser };
+      const link = document.createElement("a");
+      link.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(payload, null, 2));
+      link.download = `backup_${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const imp = JSON.parse(ev.target.result);
+          records = imp.records || [];
+          smallProfits = imp.smallProfits || [];
+          internalRecords = imp.internalRecords || [];
+          lenders = imp.lenders || [];
+          borrowers = imp.borrowers || [];
+          transactionLogs = imp.transactionLogs || [];
+          deletedLogs = imp.deletedLogs || [];
+          users = imp.users || users;
+          currentUser = imp.currentUser || currentUser;
+          isAdmin = currentUser.role === "ADMIN";
+          saveData();
+          alert("Restored successfully!");
+        } catch(err) { alert("Invalid backup file."); }
+      };
+      reader.readAsText(file);
+    }
+
+    // Restore authenticated session, then load data from PostgreSQL.
+    (async()=>{ try { if(apiToken){ const me=await api('/api/auth/me'); currentUser=me.user; isAdmin=currentUser.role==='ADMIN'; await loadAppData(); } else updateAuthUI(); }
+      catch(e){ sessionStorage.removeItem('lendingApiToken'); apiToken=''; updateAuthUI(); } })();
+  </script>
+</body>
+</html>
