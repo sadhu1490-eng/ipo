@@ -24,6 +24,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 const resources = ['records','smallProfits','internalRecords','lenders','borrowers','transactionLogs','deletedLogs'];
 const safeUser = u => ({ id: Number(u.id), username: u.username, role: u.role, isFrozen: u.is_frozen });
+
 async function init() {
   await pool.query(fs.readFileSync(path.join(__dirname,'db/schema.sql'),'utf8'));
   const username = process.env.ADMIN_USERNAME || 'admin';
@@ -40,7 +41,9 @@ function auth(req,res,next) {
   catch { res.status(401).json({error:'Please log in again.'}); }
 }
 const adminOnly = (req,res,next) => req.user.role === 'ADMIN' ? next() : res.status(403).json({error:'Admin permission required.'});
+
 app.get('/api/health', (_req,res) => res.json({ok:true}));
+
 app.post('/api/auth/login', async (req,res) => {
   const {username,password} = req.body || {};
   const q = await pool.query('SELECT * FROM app_users WHERE lower(username)=lower($1)',[String(username||'')]);
@@ -54,6 +57,7 @@ app.get('/api/auth/me',auth,async(req,res)=>{
   if(!q.rowCount || q.rows[0].is_frozen) return res.status(401).json({error:'Account unavailable.'});
   res.json({user:safeUser(q.rows[0])});
 });
+
 app.get('/api/users',auth,adminOnly,async(_req,res)=>{
   const q=await pool.query('SELECT * FROM app_users ORDER BY id'); res.json(q.rows.map(safeUser));
 });
@@ -67,16 +71,74 @@ app.post('/api/users',auth,adminOnly,async(req,res)=>{
   } catch(e) { if(e.code==='23505') return res.status(409).json({error:'Username already exists.'}); throw e; }
 });
 app.patch('/api/users/:id',auth,adminOnly,async(req,res)=>{
-  const {isFrozen}=req.body||{};
-  const q=await pool.query('UPDATE app_users SET is_frozen=$1 WHERE id=$2 AND username<>$3 RETURNING *',[!!isFrozen,req.params.id,process.env.ADMIN_USERNAME||'admin']);
-  if(!q.rowCount) return res.status(404).json({error:'User not found or protected admin account.'}); res.json(safeUser(q.rows[0]));
+  const {isFrozen, password}=req.body||{};
+  const usernameGuard = process.env.ADMIN_USERNAME||'admin';
+  if (password !== undefined) {
+    if (typeof password !== 'string' || password.length < 8) return res.status(400).json({error:'Password must be at least 8 characters.'});
+    const hash = await bcrypt.hash(password, 12);
+    const r = await pool.query('UPDATE app_users SET password_hash=$1 WHERE id=$2 AND username<>$3 RETURNING id',[hash,req.params.id,usernameGuard]);
+    if (!r.rowCount) return res.status(404).json({error:'User not found or protected admin account.'});
+  }
+  if (isFrozen !== undefined) {
+    const r = await pool.query('UPDATE app_users SET is_frozen=$1 WHERE id=$2 AND username<>$3 RETURNING id',[!!isFrozen,req.params.id,usernameGuard]);
+    if (!r.rowCount) return res.status(404).json({error:'User not found or protected admin account.'});
+  }
+  const q=await pool.query('SELECT * FROM app_users WHERE id=$1',[req.params.id]);
+  if(!q.rowCount) return res.status(404).json({error:'User not found.'});
+  res.json(safeUser(q.rows[0]));
 });
 app.delete('/api/users/:id',auth,adminOnly,async(req,res)=>{
   const q=await pool.query('DELETE FROM app_users WHERE id=$1 AND username<>$2 RETURNING id',[req.params.id,process.env.ADMIN_USERNAME||'admin']);
   if(!q.rowCount) return res.status(404).json({error:'User not found or protected admin account.'}); res.json({ok:true});
 });
 
-// Admins see all data. Transaction users receive only rows explicitly assigned to them.
+// ===== NEW: TRANSACTION_USER submits repayment request =====
+app.post('/api/repayment-request', auth, async (req, res) => {
+  try {
+    if (req.user.role === 'ADMIN') return res.status(400).json({ error: 'Admins use the direct return modal.' });
+    const { loanId, amount, date, time, method, notes, proof } = req.body || {};
+    const amt = Number(amount);
+    if (!loanId || !Number.isFinite(amt) || amt <= 0) return res.status(400).json({ error: 'Invalid amount.' });
+    if (!date || !time) return res.status(400).json({ error: 'Date and time required.' });
+    if (!proof || typeof proof !== 'string') return res.status(400).json({ error: 'Payment proof required.' });
+
+    const loanQ = await pool.query(
+      "SELECT data FROM app_data WHERE resource='records' AND id=$1 AND assigned_user_id=$2",
+      [loanId, req.user.id]
+    );
+    if (!loanQ.rowCount) return res.status(403).json({ error: 'Loan not found or not assigned to you.' });
+    const loan = loanQ.rows[0].data;
+
+    const newId = Date.now();
+    const timestamp = `${date} ${time}:00`;
+    const pendingEntry = {
+      id: newId,
+      loanId: Number(loanId),
+      timestamp,
+      type: 'REPAYMENT_REQUEST',
+      status: 'PENDING',
+      lender: loan.lender,
+      borrower: loan.name,
+      category: 'Repayment Request (Pending Approval)',
+      method,
+      principal: amt,
+      profit: 0,
+      total: amt,
+      notes: notes || 'Repayment submitted by borrower',
+      proof,
+      assignedUserId: Number(req.user.id),
+      submittedBy: req.user.username,
+      submittedAt: new Date().toISOString()
+    };
+
+    await pool.query(
+      "INSERT INTO app_data(resource,id,assigned_user_id,data,updated_at) VALUES('transactionLogs',$1,$2,$3,NOW())",
+      [newId, Number(req.user.id), pendingEntry]
+    );
+    res.json({ ok: true, id: newId });
+  } catch (e) { console.error(e); res.status(500).json({ error: 'Could not submit repayment.' }); }
+});
+
 app.get('/api/data',auth,async(req,res)=>{
   const out=Object.fromEntries(resources.map(r=>[r,[]]));
   const q= req.user.role==='ADMIN'
@@ -86,7 +148,6 @@ app.get('/api/data',auth,async(req,res)=>{
   if(req.user.role==='ADMIN') {
     const u=await pool.query('SELECT * FROM app_users ORDER BY id'); out.users=u.rows.map(safeUser);
   } else {
-    // Include related lender/borrower names needed to display assigned transactions, without exposing unrelated records.
     const loanNames=new Set(out.records.map(x=>x.lender)); const borrowerNames=new Set(out.records.map(x=>x.name));
     out.internalRecords.forEach(x=>{loanNames.add(x.lenderFrom);loanNames.add(x.lenderTo);});
     out.smallProfits.forEach(x=>{borrowerNames.add(x.borrower);loanNames.add(x.lender);});
