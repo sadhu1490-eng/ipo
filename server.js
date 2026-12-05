@@ -92,7 +92,7 @@ app.delete('/api/users/:id',auth,adminOnly,async(req,res)=>{
   if(!q.rowCount) return res.status(404).json({error:'User not found or protected admin account.'}); res.json({ok:true});
 });
 
-// ===== NEW: TRANSACTION_USER submits repayment request =====
+// TRANSACTION_USER submits repayment request (pending admin approval)
 app.post('/api/repayment-request', auth, async (req, res) => {
   try {
     if (req.user.role === 'ADMIN') return res.status(400).json({ error: 'Admins use the direct return modal.' });
