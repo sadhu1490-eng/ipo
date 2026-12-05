@@ -18,325 +18,56 @@
       --border: #e2e8f0;
       --frozen-bg: #f1f5f9;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      padding: 20px;
-    }
-
-    .container {
-      max-width: 1400px;
-      margin: 0 auto;
-    }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 15px;
-      margin-bottom: 20px;
-    }
-
-    header h1 {
-      font-size: 1.6rem;
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .auth-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-    .auth-badge.admin {
-      background: #dcfce7;
-      color: #166534;
-      border: 1px solid #bbf7d0;
-    }
-    .auth-badge.user {
-      background: #e2e8f0;
-      color: #475569;
-      border: 1px solid #cbd5e1;
-    }
-
-    .nav-tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 24px;
-      border-bottom: 2px solid var(--border);
-      padding-bottom: 10px;
-      flex-wrap: wrap;
-    }
-
-    .nav-tab {
-      background: transparent;
-      color: var(--muted);
-      padding: 10px 18px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      border-radius: 6px;
-      cursor: pointer;
-      border: 1px solid transparent;
-    }
-
-    .nav-tab:hover {
-      background: #e2e8f0;
-      color: var(--text);
-    }
-
-    .nav-tab.active {
-      background: var(--primary);
-      color: #fff;
-    }
-
-    .page-section {
-      display: none;
-    }
-
-    .page-section.active {
-      display: block;
-    }
-
-    button {
-      cursor: pointer;
-      border: none;
-      border-radius: 6px;
-      padding: 10px 16px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      transition: background 0.2s, opacity 0.2s;
-    }
-
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-    }
-    .btn-primary:hover:not(:disabled) {
-      background: var(--primary-hover);
-    }
-
-    .btn-secondary {
-      background: #e2e8f0;
-      color: var(--text);
-    }
-    .btn-secondary:hover:not(:disabled) {
-      background: #cbd5e1;
-    }
-
-    .btn-sm {
-      padding: 5px 10px;
-      font-size: 0.8rem;
-    }
-
-    .btn-success {
-      background: var(--success);
-      color: #fff;
-    }
-
-    .btn-danger {
-      background: var(--danger);
-      color: #fff;
-    }
-
-    .btn-warning {
-      background: var(--warning);
-      color: #fff;
-    }
-
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .card {
-      background: var(--card);
-      padding: 20px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    }
-
-    .card-title {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .card-value {
-      font-size: 1.5rem;
-      font-weight: 700;
-    }
-
-    .form-card {
-      margin-bottom: 24px;
-    }
-
-    .form-card h2 {
-      font-size: 1.1rem;
-      margin-bottom: 14px;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      align-items: end;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 600;
-      margin-bottom: 4px;
-      color: var(--muted);
-    }
-
-    .form-group input,
-    .form-group select {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.9rem;
-      background: #fff;
-    }
-
-    .form-group input[readonly] {
-      background: #f8fafc;
-      color: #475569;
-    }
-
-    .pan-input {
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .radio-group {
-      display: flex;
-      gap: 20px;
-      align-items: center;
-      padding: 6px 0;
-    }
-
-    .radio-group label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.9rem;
-      font-weight: 500;
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    .radio-group input[type="radio"] {
-      width: auto;
-      cursor: pointer;
-    }
-
-    .table-controls {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .filter-group {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .search-input, .filter-select {
-      padding: 9px 14px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.9rem;
-      background: #fff;
-    }
-
-    .search-input {
-      width: 280px;
-      max-width: 100%;
-    }
-
-    .table-wrapper {
-      overflow-x: auto;
-      background: var(--card);
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      margin-bottom: 24px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-      font-size: 0.9rem;
-    }
-
-    th, td {
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-
-    th {
-      background: #f8fafc;
-      font-weight: 600;
-      color: var(--muted);
-      font-size: 0.8rem;
-      text-transform: uppercase;
-    }
-
-    tr:hover {
-      background: #f8fafc;
-    }
-
-    tr.row-frozen {
-      background: var(--frozen-bg);
-      color: #475569;
-    }
-
-    .badge {
-      padding: 4px 8px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 600;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 20px; }
+    .container { max-width: 1400px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 20px; }
+    header h1 { font-size: 1.6rem; color: var(--text); display: flex; align-items: center; gap: 10px; }
+    .header-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .auth-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; }
+    .auth-badge.admin { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .auth-badge.user { background: #e2e8f0; color: #475569; border: 1px solid #cbd5e1; }
+    .nav-tabs { display: flex; gap: 8px; margin-bottom: 24px; border-bottom: 2px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; }
+    .nav-tab { background: transparent; color: var(--muted); padding: 10px 18px; font-size: 0.95rem; font-weight: 600; border-radius: 6px; cursor: pointer; border: 1px solid transparent; }
+    .nav-tab:hover { background: #e2e8f0; color: var(--text); }
+    .nav-tab.active { background: var(--primary); color: #fff; }
+    .page-section { display: none; }
+    .page-section.active { display: block; }
+    button { cursor: pointer; border: none; border-radius: 6px; padding: 10px 16px; font-size: 0.9rem; font-weight: 600; transition: background 0.2s, opacity 0.2s; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover:not(:disabled) { background: #cbd5e1; }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .card { background: var(--card); padding: 20px; border-radius: 10px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04); }
+    .card-title { font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .card-value { font-size: 1.5rem; font-weight: 700; }
+    .form-card { margin-bottom: 24px; }
+    .form-card h2 { font-size: 1.1rem; margin-bottom: 14px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end; }
+    .form-group label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    .form-group input, .form-group select { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem; background: #fff; }
+    .form-group input[readonly] { background: #f8fafc; color: #475569; }
+    .pan-input { text-transform: uppercase; letter-spacing: 0.5px; }
+    .radio-group { display: flex; gap: 20px; align-items: center; padding: 6px 0; }
+    .radio-group label { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; font-weight: 500; color: var(--text); cursor: pointer; }
+    .radio-group input[type="radio"] { width: auto; cursor: pointer; }
+    .table-controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+    .filter-group { display: flex; gap: 10px; flex-wrap: wrap; }
+    .search-input, .filter-select { padding: 9px 14px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem; background: #fff; }
+    .search-input { width: 280px; max-width: 100%; }
+    .table-wrapper { overflow-x: auto; background: var(--card); border-radius: 10px; border: 1px solid var(--border); margin-bottom: 24px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { background: #f8fafc; font-weight: 600; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
+    tr:hover { background: #f8fafc; }
+    tr.row-frozen { background: var(--frozen-bg); color: #475569; }
+    .badge { padding: 4px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
     .badge-active { background: #fef3c7; color: #92400e; }
     .badge-cleared { background: #dcfce7; color: #166534; }
     .badge-frozen { background: #e2e8f0; color: #475569; border: 1px solid #cbd5e1; }
@@ -348,86 +79,16 @@
     .badge-received { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
     .badge-pending-profit { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
     .badge-deleted { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
-
-    .pan-code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.85rem;
-      background: #f8fafc;
-      padding: 2px 6px;
-      border-radius: 4px;
-      border: 1px solid var(--border);
-      color: #334155;
-    }
-
-    .actions-cell {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .proof-thumb {
-      width: 32px;
-      height: 32px;
-      object-fit: cover;
-      border-radius: 4px;
-      border: 1px solid var(--border);
-      cursor: pointer;
-    }
-
-    .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.5);
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
-      z-index: 100;
-    }
-
-    .modal.open {
-      display: flex;
-    }
-
-    .modal-content {
-      background: var(--card);
-      padding: 24px;
-      border-radius: 10px;
-      width: 100%;
-      max-width: 420px;
-    }
-
-    .modal-content h3 {
-      margin-bottom: 16px;
-    }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      margin-top: 18px;
-    }
-
-    .preview-img-large {
-      width: 100%;
-      max-height: 400px;
-      object-fit: contain;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: #000;
-    }
-
-    .helper-banner {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e40af;
-      padding: 12px 16px;
-      border-radius: 8px;
-      margin-bottom: 20px;
-      font-size: 0.9rem;
-    }
-
+    .pan-code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.85rem; background: #f8fafc; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border); color: #334155; }
+    .actions-cell { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .proof-thumb { width: 32px; height: 32px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border); cursor: pointer; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); justify-content: center; align-items: center; padding: 16px; z-index: 100; }
+    .modal.open { display: flex; }
+    .modal-content { background: var(--card); padding: 24px; border-radius: 10px; width: 100%; max-width: 420px; }
+    .modal-content h3 { margin-bottom: 16px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+    .preview-img-large { width: 100%; max-height: 400px; object-fit: contain; border-radius: 6px; border: 1px solid var(--border); background: #000; }
+    .helper-banner { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 0.9rem; }
     .report-card-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; margin-bottom:20px; }
     @media (max-width: 768px) {
       body { padding: 10px; }
@@ -452,7 +113,29 @@
   </style>
 </head>
 <body>
-  <div class="container">
+
+  <!-- ==================== FULL-PAGE LOGIN SCREEN ==================== -->
+  <div id="loginScreen" style="min-height:100vh; display:flex; align-items:center; justify-content:center; background:#f4f6f9; padding:20px;">
+    <div style="background:#fff; padding:36px 32px; border-radius:12px; box-shadow:0 4px 24px rgba(0,0,0,0.08); width:100%; max-width:400px;">
+      <h1 style="font-size:1.6rem; margin-bottom:6px; color:#1e293b; text-align:center;">Group Lending Tracker</h1>
+      <p style="color:#64748b; text-align:center; margin-bottom:28px; font-size:0.9rem;">Sign in to access the ledger</p>
+      <form id="loginScreenForm" onsubmit="handleScreenLogin(event)">
+        <div class="form-group" style="margin-bottom:14px;">
+          <label>Username</label>
+          <input type="text" id="screenUsername" placeholder="Enter username" autocomplete="username" required autofocus />
+        </div>
+        <div class="form-group" style="margin-bottom:20px;">
+          <label>Password</label>
+          <input type="password" id="screenPassword" placeholder="Enter password" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; padding:12px; font-size:1rem;">Sign In</button>
+        <p id="screenLoginError" style="color:#dc2626; font-size:0.85rem; margin-top:12px; text-align:center; min-height:18px; font-weight:600;"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP (hidden until logged in) ==================== -->
+  <div id="appScreen" class="container" style="display:none;">
     <header>
       <h1>
         Group Lending & Profit Tracker
@@ -480,93 +163,37 @@
       <button class="nav-tab" id="tab-users" onclick="switchPage('users')">User Management</button>
     </div>
 
-    <!-- ==================== PAGE 1: LOAN LEDGER ==================== -->
+    <!-- PAGE 1: LOAN LEDGER -->
     <div id="page-ledger" class="page-section active">
       <div class="summary-grid">
-        <div class="card">
-          <div class="card-title">Total Principal Lent</div>
-          <div class="card-value" id="totalLent">₹0</div>
-        </div>
-        <div class="card">
-          <div class="card-title">Total Principal Repaid</div>
-          <div class="card-value" style="color: var(--success);" id="totalRepaid">₹0</div>
-        </div>
-        <div class="card">
-          <div class="card-title">Total Profit Generated</div>
-          <div class="card-value" style="color: var(--primary);" id="totalProfit">₹0</div>
-        </div>
-        <div class="card">
-          <div class="card-title">Pending Balance (Principal + Profit)</div>
-          <div class="card-value" style="color: var(--danger);" id="totalPending">₹0</div>
-        </div>
+        <div class="card"><div class="card-title">Total Principal Lent</div><div class="card-value" id="totalLent">₹0</div></div>
+        <div class="card"><div class="card-title">Total Principal Repaid</div><div class="card-value" style="color: var(--success);" id="totalRepaid">₹0</div></div>
+        <div class="card"><div class="card-title">Total Profit Generated</div><div class="card-value" style="color: var(--primary);" id="totalProfit">₹0</div></div>
+        <div class="card"><div class="card-title">Pending Balance (Principal + Profit)</div><div class="card-value" style="color: var(--danger);" id="totalPending">₹0</div></div>
       </div>
 
       <div class="card form-card">
         <h2>Add New Loan Entry (Disbursement)</h2>
         <form id="loanForm" class="form-grid">
-          <div class="form-group">
-            <label>Lender Name (Friend) *</label>
-            <select id="lenderSelect" required>
-              <option value="">-- Select Lender --</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Borrower Name *</label>
-            <select id="borrowerSelect" required onchange="onBorrowerSelectChange()">
-              <option value="">-- Select Borrower --</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Phone / Contact</label>
-            <input type="text" id="contact" placeholder="Auto-filled" readonly />
-          </div>
-          <div class="form-group">
-            <label>PAN Card</label>
-            <input type="text" id="panCard" class="pan-input" placeholder="Auto-filled" readonly />
-          </div>
-          <div class="form-group">
-            <label>Principal Amount (₹) *</label>
-            <input type="number" id="principal" min="0" step="any" placeholder="5000" required />
-          </div>
-          <div class="form-group">
-            <label>Payment Method *</label>
-            <select id="paymentMethod" required>
-              <option value="UPI">UPI / GPay / PhonePe</option>
-              <option value="Bank Transfer">Bank Transfer (IMPS/NEFT)</option>
-              <option value="Cash">Cash</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Date Given *</label>
-            <input type="date" id="dateGiven" required />
-          </div>
-          <div class="form-group">
-            <label>Payment Proof (Screenshot)</label>
-            <input type="file" id="paymentProof" accept="image/*" />
-          </div>
+          <div class="form-group"><label>Lender Name (Friend) *</label><select id="lenderSelect" required><option value="">-- Select Lender --</option></select></div>
+          <div class="form-group"><label>Borrower Name *</label><select id="borrowerSelect" required onchange="onBorrowerSelectChange()"><option value="">-- Select Borrower --</option></select></div>
+          <div class="form-group"><label>Phone / Contact</label><input type="text" id="contact" placeholder="Auto-filled" readonly /></div>
+          <div class="form-group"><label>PAN Card</label><input type="text" id="panCard" class="pan-input" placeholder="Auto-filled" readonly /></div>
+          <div class="form-group"><label>Principal Amount (₹) *</label><input type="number" id="principal" min="0" step="any" placeholder="5000" required /></div>
+          <div class="form-group"><label>Payment Method *</label><select id="paymentMethod" required><option value="UPI">UPI / GPay / PhonePe</option><option value="Bank Transfer">Bank Transfer (IMPS/NEFT)</option><option value="Cash">Cash</option><option value="Other">Other</option></select></div>
+          <div class="form-group"><label>Date Given *</label><input type="date" id="dateGiven" required /></div>
+          <div class="form-group"><label>Payment Proof (Screenshot)</label><input type="file" id="paymentProof" accept="image/*" /></div>
           <div class="form-group admin-assignment"><label>Assign transaction to user</label><select id="loanAssignedUser"><option value="">Admin / Unassigned</option></select></div>
-          <div class="form-group" style="grid-column: 1 / -1;">
-            <button type="submit" class="btn-primary admin-action-btn" style="width: 100%;">+ Add Loan Record & Log Outflow</button>
-          </div>
+          <div class="form-group" style="grid-column: 1 / -1;"><button type="submit" class="btn-primary admin-action-btn" style="width: 100%;">+ Add Loan Record & Log Outflow</button></div>
         </form>
       </div>
 
       <div class="table-controls">
         <input type="text" id="searchInput" class="search-input" placeholder="Search borrower, phone, or PAN..." onkeyup="renderTable()" />
         <div class="filter-group">
-          <select id="lenderFilter" class="filter-select" onchange="renderTable()">
-            <option value="ALL">All Lenders</option>
-          </select>
-          <select id="borrowerFilter" class="filter-select" onchange="renderTable()">
-            <option value="ALL">All Borrowers</option>
-          </select>
-          <select id="statusFilter" class="filter-select" onchange="renderTable()">
-            <option value="ALL">All Statuses</option>
-            <option value="ACTIVE">Active (Pending)</option>
-            <option value="CLEARED">Cleared</option>
-            <option value="FROZEN">Frozen</option>
-          </select>
+          <select id="lenderFilter" class="filter-select" onchange="renderTable()"><option value="ALL">All Lenders</option></select>
+          <select id="borrowerFilter" class="filter-select" onchange="renderTable()"><option value="ALL">All Borrowers</option></select>
+          <select id="statusFilter" class="filter-select" onchange="renderTable()"><option value="ALL">All Statuses</option><option value="ACTIVE">Active (Pending)</option><option value="CLEARED">Cleared</option><option value="FROZEN">Frozen</option></select>
         </div>
       </div>
 
@@ -574,23 +201,10 @@
         <table>
           <thead>
             <tr>
-              <th>#</th>
-              <th>Lender Name</th>
-              <th>Borrower Name</th>
-              <th>Contact</th>
-              <th>PAN Card</th>
-              <th>Date Given</th>
-              <th>Method</th>
-              <th>Proof</th>
-              <th>Principal</th>
-              <th>Initial Profit</th>
-              <th>Small Profits Added</th>
-              <th>Total Profit</th>
-              <th>Total Due</th>
-              <th>Total Repaid</th>
-              <th>Balance</th>
-              <th>Status</th>
-              <th>Actions</th>
+              <th>#</th><th>Lender Name</th><th>Borrower Name</th><th>Contact</th><th>PAN Card</th>
+              <th>Date Given</th><th>Method</th><th>Proof</th><th>Principal</th><th>Initial Profit</th>
+              <th>Small Profits Added</th><th>Total Profit</th><th>Total Due</th><th>Total Repaid</th>
+              <th>Balance</th><th>Status</th><th>Actions</th>
             </tr>
           </thead>
           <tbody id="ledgerBody"></tbody>
@@ -598,355 +212,123 @@
       </div>
     </div>
 
-    <!-- ==================== PAGE 2: PROFIT DETAILS ==================== -->
+    <!-- PAGE 2: PROFIT DETAILS -->
     <div id="page-profit-details" class="page-section">
-      <div class="helper-banner">
-        Add multiple small profits from borrowers. Select whether the payment is received right now (which opens receipt upload and logs an inflow) or pending (which adds directly to the borrower's pending profit balance). Note: All entries are <strong>Frozen by default</strong>; Admin must unfreeze an entry to enable deletion.
-      </div>
-
+      <div class="helper-banner">Add multiple small profits from borrowers. Note: All entries are <strong>Frozen by default</strong>; Admin must unfreeze an entry to enable deletion.</div>
       <div class="card form-card">
         <h2>Add Small Profit Entry</h2>
         <form id="smallProfitForm" class="form-grid">
-          <div class="form-group">
-            <label>Borrower Name *</label>
-            <select id="spBorrowerSelect" required onchange="onSpBorrowerSelectChange()">
-              <option value="">-- Select Borrower --</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Associated Active Loan / Lender</label>
-            <select id="spLoanSelect" required>
-              <option value="">-- Select Loan / Lender --</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Profit Amount (₹) *</label>
-            <input type="number" id="spAmount" min="0" step="any" placeholder="250" required />
-          </div>
-          <div class="form-group">
-            <label>Date *</label>
-            <input type="date" id="spDate" required />
-          </div>
-          <div class="form-group" style="grid-column: span 2;">
-            <label>Description / Remarks (Why this profit?) *</label>
-            <input type="text" id="spDescription" placeholder="e.g., Weekly interest payout, service fee, bonus return" required />
-          </div>
-          
+          <div class="form-group"><label>Borrower Name *</label><select id="spBorrowerSelect" required onchange="onSpBorrowerSelectChange()"><option value="">-- Select Borrower --</option></select></div>
+          <div class="form-group"><label>Associated Active Loan / Lender</label><select id="spLoanSelect" required><option value="">-- Select Loan / Lender --</option></select></div>
+          <div class="form-group"><label>Profit Amount (₹) *</label><input type="number" id="spAmount" min="0" step="any" placeholder="250" required /></div>
+          <div class="form-group"><label>Date *</label><input type="date" id="spDate" required /></div>
+          <div class="form-group" style="grid-column: span 2;"><label>Description / Remarks (Why this profit?) *</label><input type="text" id="spDescription" placeholder="e.g., Weekly interest payout, service fee" required /></div>
           <div class="form-group" style="grid-column: 1 / -1;">
             <label style="margin-bottom: 6px;">Payment Received? *</label>
             <div class="radio-group">
-              <label>
-                <input type="radio" name="spReceived" value="yes" onclick="toggleSpReceivedFields(true)" /> Yes (Payment Received Now)
-              </label>
-              <label>
-                <input type="radio" name="spReceived" value="no" checked onclick="toggleSpReceivedFields(false)" /> No (Calculate in Pending Profit Balance)
-              </label>
+              <label><input type="radio" name="spReceived" value="yes" onclick="toggleSpReceivedFields(true)" /> Yes (Payment Received Now)</label>
+              <label><input type="radio" name="spReceived" value="no" checked onclick="toggleSpReceivedFields(false)" /> No (Calculate in Pending Profit Balance)</label>
             </div>
           </div>
-
-          <div class="form-group sp-conditional" id="spMethodGroup" style="display: none;">
-            <label>Receipt Method</label>
-            <select id="spMethod">
-              <option value="UPI">UPI / GPay / PhonePe</option>
-              <option value="Bank Transfer">Bank Transfer (IMPS/NEFT)</option>
-              <option value="Cash">Cash</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
-          <div class="form-group sp-conditional" id="spProofGroup" style="display: none;">
-            <label>Receipt Proof (Screenshot)</label>
-            <input type="file" id="spProof" accept="image/*" />
-          </div>
-
+          <div class="form-group sp-conditional" id="spMethodGroup" style="display: none;"><label>Receipt Method</label><select id="spMethod"><option value="UPI">UPI / GPay / PhonePe</option><option value="Bank Transfer">Bank Transfer (IMPS/NEFT)</option><option value="Cash">Cash</option><option value="Other">Other</option></select></div>
+          <div class="form-group sp-conditional" id="spProofGroup" style="display: none;"><label>Receipt Proof (Screenshot)</label><input type="file" id="spProof" accept="image/*" /></div>
           <div class="form-group admin-assignment"><label>Assign transaction to user</label><select id="spAssignedUser"><option value="">Admin / Unassigned</option></select></div>
-          <div class="form-group" style="grid-column: 1 / -1; margin-top: 8px;">
-            <button type="submit" class="btn-primary admin-action-btn" style="width: 100%;">+ Save Small Profit Entry</button>
-          </div>
+          <div class="form-group" style="grid-column: 1 / -1; margin-top: 8px;"><button type="submit" class="btn-primary admin-action-btn" style="width: 100%;">+ Save Small Profit Entry</button></div>
         </form>
       </div>
-
       <div class="table-controls">
         <input type="text" id="spSearchInput" class="search-input" placeholder="Search profit description or borrower..." onkeyup="renderProfitDetailsPage()" />
         <div class="filter-group">
-          <select id="spBorrowerFilter" class="filter-select" onchange="renderProfitDetailsPage()">
-            <option value="ALL">All Borrowers</option>
-          </select>
-          <select id="spStatusFilter" class="filter-select" onchange="renderProfitDetailsPage()">
-            <option value="ALL">All Statuses</option>
-            <option value="RECEIVED">Received (Paid)</option>
-            <option value="PENDING">Pending Profit</option>
-          </select>
+          <select id="spBorrowerFilter" class="filter-select" onchange="renderProfitDetailsPage()"><option value="ALL">All Borrowers</option></select>
+          <select id="spStatusFilter" class="filter-select" onchange="renderProfitDetailsPage()"><option value="ALL">All Statuses</option><option value="RECEIVED">Received (Paid)</option><option value="PENDING">Pending Profit</option></select>
         </div>
       </div>
-
       <div class="table-wrapper">
         <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Date</th>
-              <th>Borrower Name</th>
-              <th>Lender</th>
-              <th>Profit Amount</th>
-              <th>Description / Remarks</th>
-              <th>Payment Status</th>
-              <th>Method</th>
-              <th>Proof</th>
-              <th>Lock Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
+          <thead><tr><th>#</th><th>Date</th><th>Borrower Name</th><th>Lender</th><th>Profit Amount</th><th>Description / Remarks</th><th>Payment Status</th><th>Method</th><th>Proof</th><th>Lock Status</th><th>Actions</th></tr></thead>
           <tbody id="smallProfitBody"></tbody>
         </table>
       </div>
     </div>
 
-    <!-- ==================== PAGE 3: INTER-LENDER LOANS ==================== -->
+    <!-- PAGE 3: INTER-LENDER LOANS -->
     <div id="page-internal" class="page-section">
-      <div class="helper-banner">
-        Use this section when one lender lends money directly to another lender for pooling or cash flow adjustment. All entries are <strong>Frozen by default</strong> to protect against accidental deletion. Admin can click <strong>Unfreeze</strong> to enable deletion.
-      </div>
-
+      <div class="helper-banner">Use this section when one lender lends money directly to another lender for pooling or cash flow adjustment. All entries are <strong>Frozen by default</strong>.</div>
       <div class="card form-card">
         <h2>Record Inter-Lender Loan (Partner Transfer)</h2>
         <form id="internalForm" class="form-grid">
-          <div class="form-group">
-            <label>Lender Giving Money (Creditor) *</label>
-            <select id="internalLenderFrom" required>
-              <option value="">-- Select Lender --</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Lender Receiving Money (Borrower) *</label>
-            <select id="internalLenderTo" required>
-              <option value="">-- Select Lender --</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Principal Amount (₹) *</label>
-            <input type="number" id="internalPrincipal" min="0" step="any" placeholder="10000" required />
-          </div>
-          <div class="form-group">
-            <label>Agreed Interest / Profit (₹)</label>
-            <input type="number" id="internalProfit" min="0" step="any" value="0" />
-          </div>
-          <div class="form-group">
-            <label>Transfer Method *</label>
-            <select id="internalMethod" required>
-              <option value="Bank Transfer">Bank Transfer (IMPS/NEFT)</option>
-              <option value="UPI">UPI / GPay / PhonePe</option>
-              <option value="Cash">Cash</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Date Given *</label>
-            <input type="date" id="internalDate" required />
-          </div>
-          <div class="form-group">
-            <label>Transfer Proof (Screenshot)</label>
-            <input type="file" id="internalProof" accept="image/*" />
-          </div>
+          <div class="form-group"><label>Lender Giving Money (Creditor) *</label><select id="internalLenderFrom" required><option value="">-- Select Lender --</option></select></div>
+          <div class="form-group"><label>Lender Receiving Money (Borrower) *</label><select id="internalLenderTo" required><option value="">-- Select Lender --</option></select></div>
+          <div class="form-group"><label>Principal Amount (₹) *</label><input type="number" id="internalPrincipal" min="0" step="any" placeholder="10000" required /></div>
+          <div class="form-group"><label>Agreed Interest / Profit (₹)</label><input type="number" id="internalProfit" min="0" step="any" value="0" /></div>
+          <div class="form-group"><label>Transfer Method *</label><select id="internalMethod" required><option value="Bank Transfer">Bank Transfer (IMPS/NEFT)</option><option value="UPI">UPI / GPay / PhonePe</option><option value="Cash">Cash</option><option value="Other">Other</option></select></div>
+          <div class="form-group"><label>Date Given *</label><input type="date" id="internalDate" required /></div>
+          <div class="form-group"><label>Transfer Proof (Screenshot)</label><input type="file" id="internalProof" accept="image/*" /></div>
           <div class="form-group admin-assignment"><label>Assign transaction to user</label><select id="internalAssignedUser"><option value="">Admin / Unassigned</option></select></div>
-          <div class="form-group" style="grid-column: 1 / -1;">
-            <button type="submit" class="btn-primary admin-action-btn" style="width: 100%;">+ Record Inter-Lender Loan</button>
-          </div>
+          <div class="form-group" style="grid-column: 1 / -1;"><button type="submit" class="btn-primary admin-action-btn" style="width: 100%;">+ Record Inter-Lender Loan</button></div>
         </form>
       </div>
-
       <div class="table-wrapper">
         <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Creditor (Lender)</th>
-              <th>Borrower (Lender)</th>
-              <th>Date Given</th>
-              <th>Method</th>
-              <th>Proof</th>
-              <th>Principal</th>
-              <th>Profit Target</th>
-              <th>Total Due</th>
-              <th>Repaid</th>
-              <th>Balance Due</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
+          <thead><tr><th>#</th><th>Creditor (Lender)</th><th>Borrower (Lender)</th><th>Date Given</th><th>Method</th><th>Proof</th><th>Principal</th><th>Profit Target</th><th>Total Due</th><th>Repaid</th><th>Balance Due</th><th>Status</th><th>Actions</th></tr></thead>
           <tbody id="internalBody"></tbody>
         </table>
       </div>
     </div>
 
-    <!-- ==================== PAGE 4: REPORTS & ANALYTICS ==================== -->
+    <!-- PAGE 4: REPORTS & ANALYTICS -->
     <div id="page-reports" class="page-section">
-      <div class="helper-banner">
-        View individual reports filtered by Lender or Borrower, or examine the Consolidated financial overview for your entire group lending pool.
-      </div>
-
+      <div class="helper-banner">View individual reports filtered by Lender or Borrower, or examine the Consolidated financial overview.</div>
       <div style="display: flex; gap: 10px; margin-bottom: 20px;">
         <button class="btn-primary" id="repTabLender" onclick="switchReportSubTab('lender')">Lender Report</button>
         <button class="btn-secondary" id="repTabBorrower" onclick="switchReportSubTab('borrower')">Borrower Report</button>
         <button class="btn-secondary" id="repTabConsolidated" onclick="switchReportSubTab('consolidated')">Consolidated Report</button>
       </div>
-
       <div id="subRepLender" class="sub-report-section">
-        <div class="card form-card">
-          <h2>Select Lender</h2>
-          <div class="form-grid" style="grid-template-columns: 1fr auto;">
-            <div class="form-group">
-              <select id="reportLenderSelect" onchange="renderLenderReport()">
-                <option value="">-- Select Lender --</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
+        <div class="card form-card"><h2>Select Lender</h2><div class="form-group"><select id="reportLenderSelect" onchange="renderLenderReport()"><option value="">-- Select Lender --</option></select></div></div>
         <div class="summary-grid" id="lenderReportSummary" style="display: none;">
-          <div class="card">
-            <div class="card-title">Total Lending Amount</div>
-            <div class="card-value" id="repLenderLent">₹0</div>
-          </div>
-          <div class="card">
-            <div class="card-title">Total Profit Amount</div>
-            <div class="card-value" style="color: var(--primary);" id="repLenderProfit">₹0</div>
-          </div>
-          <div class="card">
-            <div class="card-title">Total Amount (Principal + Profit)</div>
-            <div class="card-value" style="color: var(--danger);" id="repLenderTotal">₹0</div>
-          </div>
-          <div class="card">
-            <div class="card-title">Total Repaid</div>
-            <div class="card-value" style="color: var(--success);" id="repLenderRepaid">₹0</div>
-          </div>
+          <div class="card"><div class="card-title">Total Lending Amount</div><div class="card-value" id="repLenderLent">₹0</div></div>
+          <div class="card"><div class="card-title">Total Profit Amount</div><div class="card-value" style="color: var(--primary);" id="repLenderProfit">₹0</div></div>
+          <div class="card"><div class="card-title">Total Amount (Principal + Profit)</div><div class="card-value" style="color: var(--danger);" id="repLenderTotal">₹0</div></div>
+          <div class="card"><div class="card-title">Total Repaid</div><div class="card-value" style="color: var(--success);" id="repLenderRepaid">₹0</div></div>
         </div>
-
         <div class="table-wrapper" id="lenderReportTableWrapper" style="display: none;">
           <h3 style="padding: 14px; background: #f8fafc; border-bottom: 1px solid var(--border); font-size: 0.95rem;">Loans Disbursed by Lender</h3>
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Borrower</th>
-                <th>Contact</th>
-                <th>PAN</th>
-                <th>Date Given</th>
-                <th>Principal</th>
-                <th>Profit</th>
-                <th>Total Due</th>
-                <th>Repaid</th>
-                <th>Balance</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="repLenderBody"></tbody>
-          </table>
+          <table><thead><tr><th>#</th><th>Borrower</th><th>Contact</th><th>PAN</th><th>Date Given</th><th>Principal</th><th>Profit</th><th>Total Due</th><th>Repaid</th><th>Balance</th><th>Status</th></tr></thead><tbody id="repLenderBody"></tbody></table>
         </div>
       </div>
-
       <div id="subRepBorrower" class="sub-report-section" style="display: none;">
-        <div class="card form-card">
-          <h2>Select Borrower</h2>
-          <div class="form-grid" style="grid-template-columns: 1fr auto;">
-            <div class="form-group">
-              <select id="reportBorrowerSelect" onchange="renderBorrowerReport()">
-                <option value="">-- Select Borrower --</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
+        <div class="card form-card"><h2>Select Borrower</h2><div class="form-group"><select id="reportBorrowerSelect" onchange="renderBorrowerReport()"><option value="">-- Select Borrower --</option></select></div></div>
         <div class="summary-grid" id="borrowerReportSummary" style="display: none;">
-          <div class="card">
-            <div class="card-title">Total Borrowing Amount</div>
-            <div class="card-value" id="repBorrowerBorrowed">₹0</div>
-          </div>
-          <div class="card">
-            <div class="card-title">Total Profit Amount</div>
-            <div class="card-value" style="color: var(--primary);" id="repBorrowerProfit">₹0</div>
-          </div>
-          <div class="card">
-            <div class="card-title">Total Amount Due</div>
-            <div class="card-value" style="color: var(--danger);" id="repBorrowerTotal">₹0</div>
-          </div>
-          <div class="card">
-            <div class="card-title">Total Repaid</div>
-            <div class="card-value" style="color: var(--success);" id="repBorrowerRepaid">₹0</div>
-          </div>
+          <div class="card"><div class="card-title">Total Borrowing Amount</div><div class="card-value" id="repBorrowerBorrowed">₹0</div></div>
+          <div class="card"><div class="card-title">Total Profit Amount</div><div class="card-value" style="color: var(--primary);" id="repBorrowerProfit">₹0</div></div>
+          <div class="card"><div class="card-title">Total Amount Due</div><div class="card-value" style="color: var(--danger);" id="repBorrowerTotal">₹0</div></div>
+          <div class="card"><div class="card-title">Total Repaid</div><div class="card-value" style="color: var(--success);" id="repBorrowerRepaid">₹0</div></div>
         </div>
-
         <div class="table-wrapper" id="borrowerReportTableWrapper" style="display: none;">
           <h3 style="padding: 14px; background: #f8fafc; border-bottom: 1px solid var(--border); font-size: 0.95rem;">Loans Taken by Borrower</h3>
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Lender</th>
-                <th>Date Given</th>
-                <th>Principal</th>
-                <th>Profit</th>
-                <th>Total Due</th>
-                <th>Repaid</th>
-                <th>Balance</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="repBorrowerBody"></tbody>
-          </table>
+          <table><thead><tr><th>#</th><th>Lender</th><th>Date Given</th><th>Principal</th><th>Profit</th><th>Total Due</th><th>Repaid</th><th>Balance</th><th>Status</th></tr></thead><tbody id="repBorrowerBody"></tbody></table>
         </div>
       </div>
-
       <div id="subRepConsolidated" class="sub-report-section" style="display: none;">
         <div class="summary-grid">
-          <div class="card">
-            <div class="card-title">Consolidated Principal Lent</div>
-            <div class="card-value" id="conLent">₹0</div>
-          </div>
-          <div class="card">
-            <div class="card-title">Consolidated Profit Amount</div>
-            <div class="card-value" style="color: var(--primary);" id="conProfit">₹0</div>
-          </div>
-          <div class="card">
-            <div class="card-title">Consolidated Total Amount</div>
-            <div class="card-value" style="color: var(--danger);" id="conTotal">₹0</div>
-          </div>
-          <div class="card">
-            <div class="card-title">Consolidated Repaid</div>
-            <div class="card-value" style="color: var(--success);" id="conRepaid">₹0</div>
-          </div>
+          <div class="card"><div class="card-title">Consolidated Principal Lent</div><div class="card-value" id="conLent">₹0</div></div>
+          <div class="card"><div class="card-title">Consolidated Profit Amount</div><div class="card-value" style="color: var(--primary);" id="conProfit">₹0</div></div>
+          <div class="card"><div class="card-title">Consolidated Total Amount</div><div class="card-value" style="color: var(--danger);" id="conTotal">₹0</div></div>
+          <div class="card"><div class="card-title">Consolidated Repaid</div><div class="card-value" style="color: var(--success);" id="conRepaid">₹0</div></div>
         </div>
-
         <div class="table-wrapper">
           <h3 style="padding: 14px; background: #f8fafc; border-bottom: 1px solid var(--border); font-size: 0.95rem;">All Active & Cleared Loans Summary</h3>
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Lender</th>
-                <th>Borrower</th>
-                <th>Date Given</th>
-                <th>Principal</th>
-                <th>Profit</th>
-                <th>Total Amount</th>
-                <th>Repaid</th>
-                <th>Balance Pending</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="conBody"></tbody>
-          </table>
+          <table><thead><tr><th>#</th><th>Lender</th><th>Borrower</th><th>Date Given</th><th>Principal</th><th>Profit</th><th>Total Amount</th><th>Repaid</th><th>Balance Pending</th><th>Status</th></tr></thead><tbody id="conBody"></tbody></table>
         </div>
       </div>
     </div>
 
-    <!-- ==================== PAGE 5: PAYMENT & RECEIPT LOGS ==================== -->
+    <!-- PAGE 5: PAYMENT & RECEIPT LOGS -->
     <div id="page-logs" class="page-section">
-      <div class="helper-banner">
-        Every single transaction is automatically logged here with exact timestamps, payment methods, receipts, and notes.
-      </div>
-
+      <div class="helper-banner">Every transaction is logged with timestamps, methods, receipts, and notes.</div>
       <div class="table-controls">
-        <input type="text" id="logSearchInput" class="search-input" placeholder="Search logs by name, method, or note..." onkeyup="renderLogsPage()" />
+        <input type="text" id="logSearchInput" class="search-input" placeholder="Search logs..." onkeyup="renderLogsPage()" />
         <div class="filter-group">
           <select id="logTypeFilter" class="filter-select" onchange="renderLogsPage()">
             <option value="ALL">All Transactions</option>
@@ -956,327 +338,108 @@
           </select>
         </div>
       </div>
-
       <div class="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Date & Time</th>
-              <th>Type</th>
-              <th>Lender / Creditor</th>
-              <th>Borrower</th>
-              <th>Category</th>
-              <th>Method</th>
-              <th>Proof</th>
-              <th>Principal Amount</th>
-              <th>Profit / Return</th>
-              <th>Total Transaction Amount</th>
-              <th>Notes / Remarks</th>
-            </tr>
-          </thead>
-          <tbody id="logsBody"></tbody>
-        </table>
+        <table><thead><tr><th>#</th><th>Date & Time</th><th>Type</th><th>Lender</th><th>Borrower</th><th>Category</th><th>Method</th><th>Proof</th><th>Principal</th><th>Profit</th><th>Total</th><th>Notes</th></tr></thead><tbody id="logsBody"></tbody></table>
       </div>
     </div>
 
-    <!-- ==================== PAGE 6: DELETED ENTRY LOGS ==================== -->
+    <!-- PAGE 6: DELETED ENTRY LOGS -->
     <div id="page-deleted-logs" class="page-section">
-      <div class="helper-banner">
-        Complete audit trail of all deleted loan records, automatically cascaded small profits, inter-lender loans, borrowers, and lenders. Every deleted record is archived here with timestamp and reason.
-      </div>
-
-      <div class="table-controls">
-        <input type="text" id="deletedSearchInput" class="search-input" placeholder="Search deleted entries by party, type, or reason..." onkeyup="renderDeletedLogsPage()" />
-      </div>
-
+      <div class="helper-banner">Complete audit trail of all deleted records.</div>
+      <div class="table-controls"><input type="text" id="deletedSearchInput" class="search-input" placeholder="Search deleted entries..." onkeyup="renderDeletedLogsPage()" /></div>
       <div class="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Deleted Timestamp</th>
-              <th>Record Type</th>
-              <th>Lender / Creditor</th>
-              <th>Borrower / Party</th>
-              <th>Principal</th>
-              <th>Profit</th>
-              <th>Original Date</th>
-              <th>Reason / Remarks</th>
-            </tr>
-          </thead>
-          <tbody id="deletedLogsBody"></tbody>
-        </table>
+        <table><thead><tr><th>#</th><th>Deleted Timestamp</th><th>Record Type</th><th>Lender</th><th>Borrower</th><th>Principal</th><th>Profit</th><th>Original Date</th><th>Reason</th></tr></thead><tbody id="deletedLogsBody"></tbody></table>
       </div>
     </div>
 
-    <!-- ==================== PAGE 7: BORROWER DETAILS ==================== -->
+    <!-- PAGE 7: BORROWER DETAILS -->
     <div id="page-borrowers" class="page-section">
-      <div class="helper-banner">
-        Register all external borrowers here once. When you add a borrower, a login account is automatically created with a default password. The borrower will have <strong>Transaction User</strong> access — they can see assigned loans and submit repayment requests.
-      </div>
-
+      <div class="helper-banner">When you add a borrower, a login account is created automatically with a default password. The borrower can log in and submit repayment requests.</div>
       <div class="card form-card">
         <h2>Add / Register Borrower</h2>
         <form id="borrowerForm" class="form-grid">
-          <div class="form-group">
-            <label>Full Name *</label>
-            <input type="text" id="bName" placeholder="e.g., Rahul Sharma" required />
-          </div>
-          <div class="form-group">
-            <label>PAN Card Number</label>
-            <input type="text" id="bPan" class="pan-input" maxlength="10" placeholder="e.g., ABCDE1234F" />
-          </div>
-          <div class="form-group">
-            <label>Contact / Phone Number *</label>
-            <input type="text" id="bPhone" placeholder="e.g., 9876543210" required />
-          </div>
-          <div class="form-group" style="grid-column: span 2;">
-            <label>Residential / Office Address</label>
-            <input type="text" id="bAddress" placeholder="e.g., Flat 101, Shanti Nagar, Ahmedabad" />
-          </div>
-          <div class="form-group">
-            <button type="submit" class="btn-primary admin-action-btn" style="width: 100%;">+ Save Borrower & Create Login</button>
-          </div>
+          <div class="form-group"><label>Full Name *</label><input type="text" id="bName" placeholder="e.g., Rahul Sharma" required /></div>
+          <div class="form-group"><label>PAN Card Number</label><input type="text" id="bPan" class="pan-input" maxlength="10" placeholder="e.g., ABCDE1234F" /></div>
+          <div class="form-group"><label>Contact / Phone Number *</label><input type="text" id="bPhone" placeholder="e.g., 9876543210" required /></div>
+          <div class="form-group" style="grid-column: span 2;"><label>Residential / Office Address</label><input type="text" id="bAddress" placeholder="e.g., Flat 101, Shanti Nagar" /></div>
+          <div class="form-group"><button type="submit" class="btn-primary admin-action-btn" style="width: 100%;">+ Save Borrower & Create Login</button></div>
         </form>
       </div>
-
-      <div class="table-controls">
-        <input type="text" id="borrowerSearchInput" class="search-input" placeholder="Search borrower by name, PAN, phone, or address..." onkeyup="renderBorrowersPage()" />
-      </div>
-
+      <div class="table-controls"><input type="text" id="borrowerSearchInput" class="search-input" placeholder="Search borrower..." onkeyup="renderBorrowersPage()" /></div>
       <div class="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Borrower Name</th>
-              <th>PAN Card</th>
-              <th>Contact</th>
-              <th>Address</th>
-              <th>Active Loans</th>
-              <th>Total Borrowed</th>
-              <th>Total Repaid</th>
-              <th>Total Profit</th>
-              <th>Pending Balance</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="borrowersBody"></tbody>
-        </table>
+        <table><thead><tr><th>#</th><th>Borrower Name</th><th>PAN Card</th><th>Contact</th><th>Address</th><th>Active Loans</th><th>Total Borrowed</th><th>Total Repaid</th><th>Total Profit</th><th>Pending Balance</th><th>Status</th><th>Actions</th></tr></thead><tbody id="borrowersBody"></tbody></table>
       </div>
     </div>
 
-    <!-- ==================== PAGE 8: LENDER DETAILS ==================== -->
+    <!-- PAGE 8: LENDER DETAILS -->
     <div id="page-lenders" class="page-section">
-      <div class="helper-banner">
-        Add yourself and your friends here first. Entries are <strong>Frozen by default</strong>; Admin must unfreeze to delete.
-      </div>
-
+      <div class="helper-banner">Add yourself and your friends here first.</div>
       <div class="card form-card">
         <h2>Add Lender (Partner / Friend)</h2>
         <form id="lenderForm" class="form-grid">
-          <div class="form-group">
-            <label>Lender Name *</label>
-            <input type="text" id="lenderName" placeholder="e.g., Amit Patel" required />
-          </div>
-          <div class="form-group">
-            <label>Phone / Contact</label>
-            <input type="text" id="lenderPhone" placeholder="e.g., 9876543210" />
-          </div>
-
-          <div class="form-group">
-            <button type="submit" class="btn-primary admin-action-btn" style="width: 100%;">+ Add Lender</button>
-          </div>
+          <div class="form-group"><label>Lender Name *</label><input type="text" id="lenderName" placeholder="e.g., Amit Patel" required /></div>
+          <div class="form-group"><label>Phone / Contact</label><input type="text" id="lenderPhone" placeholder="e.g., 9876543210" /></div>
+          <div class="form-group"><button type="submit" class="btn-primary admin-action-btn" style="width: 100%;">+ Add Lender</button></div>
         </form>
       </div>
-
       <div class="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Lender Name</th>
-              <th>Contact</th>
-              <th>Active Loans</th>
-              <th>Total Amount Lent</th>
-              <th>Total Profit Earned</th>
-              <th>Total Repaid</th>
-              <th>Pending Balance</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="lendersBody"></tbody>
-        </table>
+        <table><thead><tr><th>#</th><th>Lender Name</th><th>Contact</th><th>Active Loans</th><th>Total Amount Lent</th><th>Total Profit Earned</th><th>Total Repaid</th><th>Pending Balance</th><th>Status</th><th>Actions</th></tr></thead><tbody id="lendersBody"></tbody></table>
       </div>
     </div>
 
-    <!-- ==================== PAGE 9: USER MANAGEMENT ==================== -->
-    <div id="page-users" class="page-section">
-      <div class="helper-banner">
-        Create Admin accounts or Transaction Users. Transaction Users can only view transactions assigned to them by Admin. Borrower accounts are created automatically when you add a borrower — you can reset their password here if they forget it.
+    <!-- PAGE 9: REPAYMENT APPROVALS -->
+    <div id="page-repayment-approvals" class="page-section">
+      <div class="helper-banner">Review repayment requests submitted by borrower users. <strong>Approve</strong> to reduce loan balance. <strong>Reject</strong> to return to borrower for correction.</div>
+      <div class="table-wrapper">
+        <table><thead><tr><th>#</th><th>Submitted</th><th>Borrower</th><th>Lender</th><th>Amount</th><th>Paid On</th><th>Method</th><th>Proof</th><th>Notes</th><th>Status</th><th>Actions</th></tr></thead><tbody id="repaymentApprovalsBody"></tbody></table>
       </div>
+    </div>
 
+    <!-- PAGE 10: USER MANAGEMENT -->
+    <div id="page-users" class="page-section">
+      <div class="helper-banner">Create Admin or Transaction Users. Borrower accounts are created automatically when you add a borrower.</div>
       <div class="card form-card">
         <h2>Create Custom User Account</h2>
         <form id="userForm" class="form-grid">
-          <div class="form-group">
-            <label>Username *</label>
-            <input type="text" id="newUsername" placeholder="e.g., john_doe" required />
-          </div>
-          <div class="form-group">
-            <label>Password * (min 8 characters)</label>
-            <input type="password" id="newPassword" placeholder="Enter user password" required />
-          </div>
-          <div class="form-group">
-            <label>Role *</label>
-            <select id="newUserRole" required>
-              <option value="TRANSACTION_USER">Transaction User (Assigned Transactions Only)</option>
-              <option value="ADMIN">Admin (Full Access)</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <button type="submit" class="btn-primary admin-action-btn" style="width: 100%;">+ Create User</button>
-          </div>
+          <div class="form-group"><label>Username *</label><input type="text" id="newUsername" placeholder="e.g., john_doe" required /></div>
+          <div class="form-group"><label>Password * (min 8 characters)</label><input type="password" id="newPassword" placeholder="Enter user password" required /></div>
+          <div class="form-group"><label>Role *</label><select id="newUserRole" required><option value="TRANSACTION_USER">Transaction User (Assigned Only)</option><option value="ADMIN">Admin (Full Access)</option></select></div>
+          <div class="form-group"><button type="submit" class="btn-primary admin-action-btn" style="width: 100%;">+ Create User</button></div>
         </form>
       </div>
-
       <div class="table-wrapper">
         <h3 style="padding: 14px; background: #f8fafc; border-bottom: 1px solid var(--border); font-size: 0.95rem;">Registered System Users</h3>
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Username</th>
-              <th>Role</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="usersBody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- ==================== PAGE 10: REPAYMENT APPROVALS ==================== -->
-    <div id="page-repayment-approvals" class="page-section">
-      <div class="helper-banner">
-        Review repayment requests submitted by borrower users. <strong>Approve</strong> to add to the loan ledger and reduce the balance. <strong>Reject</strong> to mark as rejected (borrower can re-submit).
-      </div>
-      <div class="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th><th>Submitted</th><th>Borrower</th><th>Lender</th>
-              <th>Amount</th><th>Paid On</th><th>Method</th><th>Proof</th>
-              <th>Notes</th><th>Status</th><th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="repaymentApprovalsBody"></tbody>
-        </table>
+        <table><thead><tr><th>#</th><th>Username</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody id="usersBody"></tbody></table>
       </div>
     </div>
   </div>
 
-  <!-- Admin Login Modal -->
-  <div class="modal" id="adminLoginModal">
-    <div class="modal-content">
-      <h3>User / Admin Authentication</h3>
-      <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 14px;">Enter username and password to log in.</p>
-      <div class="form-group" style="margin-bottom: 12px;">
-        <label>Username *</label>
-        <input type="text" id="loginUsernameInput" placeholder="Enter username (e.g., admin)" />
-      </div>
-      <div class="form-group" style="margin-bottom: 14px;">
-        <label>Password *</label>
-        <input type="password" id="adminPasswordInput" placeholder="Enter password" onkeydown="if(event.key==='Enter') verifyAdminPassword()" />
-      </div>
-      <div class="modal-actions">
-        <button class="btn-secondary" onclick="closeAdminModal()">Cancel</button>
-        <button class="btn-primary" onclick="verifyAdminPassword()">Login</button>
-      </div>
-    </div>
-  </div>
-
+  <!-- MODALS -->
   <div class="modal" id="updateModal">
     <div class="modal-content">
-      <h3 id="modalTitle">Record Return / Payment</h3>
+      <h3>Record Return / Payment</h3>
       <input type="hidden" id="editId" />
-      <div class="form-group" style="margin-bottom: 12px;">
-        <label>Lender Name</label>
-        <select id="editLenderSelect"></select>
-      </div>
-      <div class="form-group" style="margin-bottom: 12px;">
-        <label>Borrower Name</label>
-        <select id="editBorrowerSelect"></select>
-      </div>
-      <div class="form-group" style="margin-bottom: 12px;">
-        <label>Principal Repayment Received (₹)</label>
-        <input type="number" id="addRepayment" min="0" step="any" value="0" />
-      </div>
-      <div class="form-group" style="margin-bottom: 12px;">
-        <label>Profit / Return Generated (₹)</label>
-        <input type="number" id="addProfit" min="0" step="any" value="0" />
-      </div>
-      <div class="form-group" style="margin-bottom: 12px;">
-        <label>Receipt Method *</label>
-        <select id="editPaymentMethod">
-          <option value="UPI">UPI / GPay / PhonePe</option>
-          <option value="Bank Transfer">Bank Transfer (IMPS/NEFT)</option>
-          <option value="Cash">Cash</option>
-          <option value="Other">Other</option>
-        </select>
-      </div>
-      <div class="form-group" style="margin-bottom: 12px;">
-        <label>Notes / Remarks</label>
-        <input type="text" id="editNotes" placeholder="e.g., Installment 1 + Profit share" />
-      </div>
-      <div class="form-group" style="margin-bottom: 12px;">
-        <label>Upload Receipt Screenshot (Proof)</label>
-        <input type="file" id="editPaymentProof" accept="image/*" />
-      </div>
-      <div class="modal-actions">
-        <button class="btn-secondary" onclick="closeModal()">Cancel</button>
-        <button class="btn-primary" onclick="saveUpdate()">Save & Log Inflow</button>
-      </div>
+      <div class="form-group" style="margin-bottom: 12px;"><label>Lender Name</label><select id="editLenderSelect"></select></div>
+      <div class="form-group" style="margin-bottom: 12px;"><label>Borrower Name</label><select id="editBorrowerSelect"></select></div>
+      <div class="form-group" style="margin-bottom: 12px;"><label>Principal Repayment Received (₹)</label><input type="number" id="addRepayment" min="0" step="any" value="0" /></div>
+      <div class="form-group" style="margin-bottom: 12px;"><label>Profit / Return Generated (₹)</label><input type="number" id="addProfit" min="0" step="any" value="0" /></div>
+      <div class="form-group" style="margin-bottom: 12px;"><label>Receipt Method *</label><select id="editPaymentMethod"><option value="UPI">UPI / GPay / PhonePe</option><option value="Bank Transfer">Bank Transfer (IMPS/NEFT)</option><option value="Cash">Cash</option><option value="Other">Other</option></select></div>
+      <div class="form-group" style="margin-bottom: 12px;"><label>Notes / Remarks</label><input type="text" id="editNotes" placeholder="e.g., Installment 1" /></div>
+      <div class="form-group" style="margin-bottom: 12px;"><label>Upload Receipt (Proof)</label><input type="file" id="editPaymentProof" accept="image/*" /></div>
+      <div class="modal-actions"><button class="btn-secondary" onclick="closeModal()">Cancel</button><button class="btn-primary" onclick="saveUpdate()">Save & Log Inflow</button></div>
     </div>
   </div>
 
   <div class="modal" id="internalUpdateModal">
     <div class="modal-content">
-      <h3 id="internalModalTitle">Record Inter-Lender Return</h3>
+      <h3>Record Inter-Lender Return</h3>
       <input type="hidden" id="editInternalId" />
-      <div class="form-group" style="margin-bottom: 12px;">
-        <label>Principal Repayment Received (₹)</label>
-        <input type="number" id="addInternalRepayment" min="0" step="any" value="0" />
-      </div>
-      <div class="form-group" style="margin-bottom: 12px;">
-        <label>Profit / Interest Received (₹)</label>
-        <input type="number" id="addInternalProfit" min="0" step="any" value="0" />
-      </div>
-      <div class="form-group" style="margin-bottom: 12px;">
-        <label>Receipt Method *</label>
-        <select id="editInternalMethod">
-          <option value="Bank Transfer">Bank Transfer (IMPS/NEFT)</option>
-          <option value="UPI">UPI / GPay / PhonePe</option>
-          <option value="Cash">Cash</option>
-          <option value="Other">Other</option>
-        </select>
-      </div>
-      <div class="form-group" style="margin-bottom: 12px;">
-        <label>Notes / Remarks</label>
-        <input type="text" id="editInternalNotes" placeholder="e.g., Return of borrowed pool funds" />
-      </div>
-      <div class="form-group" style="margin-bottom: 12px;">
-        <label>Upload Receipt Screenshot (Proof)</label>
-        <input type="file" id="editInternalProof" accept="image/*" />
-      </div>
-      <div class="modal-actions">
-        <button class="btn-secondary" onclick="closeInternalModal()">Cancel</button>
-        <button class="btn-primary" onclick="saveInternalUpdate()">Save & Log Inflow</button>
-      </div>
+      <div class="form-group" style="margin-bottom: 12px;"><label>Principal Repayment Received (₹)</label><input type="number" id="addInternalRepayment" min="0" step="any" value="0" /></div>
+      <div class="form-group" style="margin-bottom: 12px;"><label>Profit / Interest Received (₹)</label><input type="number" id="addInternalProfit" min="0" step="any" value="0" /></div>
+      <div class="form-group" style="margin-bottom: 12px;"><label>Receipt Method *</label><select id="editInternalMethod"><option value="Bank Transfer">Bank Transfer (IMPS/NEFT)</option><option value="UPI">UPI / GPay / PhonePe</option><option value="Cash">Cash</option><option value="Other">Other</option></select></div>
+      <div class="form-group" style="margin-bottom: 12px;"><label>Notes</label><input type="text" id="editInternalNotes" placeholder="e.g., Return of borrowed pool funds" /></div>
+      <div class="form-group" style="margin-bottom: 12px;"><label>Upload Receipt</label><input type="file" id="editInternalProof" accept="image/*" /></div>
+      <div class="modal-actions"><button class="btn-secondary" onclick="closeInternalModal()">Cancel</button><button class="btn-primary" onclick="saveInternalUpdate()">Save & Log Inflow</button></div>
     </div>
   </div>
 
@@ -1284,17 +447,11 @@
     <div class="modal-content">
       <h3>Confirm Deletion & Audit Log</h3>
       <p id="deleteCascadeNotice" style="font-size: 0.85rem; color: var(--danger); font-weight: 600; margin-bottom: 10px;"></p>
-      <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 12px;">Please provide a reason why this entry is being deleted. It will be recorded in the Deleted Entry Logs.</p>
+      <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 12px;">Provide a reason for deletion. It will be logged.</p>
       <input type="hidden" id="deleteTargetId" />
       <input type="hidden" id="deleteTargetType" />
-      <div class="form-group" style="margin-bottom: 12px;">
-        <label>Reason / Remark *</label>
-        <input type="text" id="deleteReasonInput" placeholder="e.g., Entered by mistake, duplicate entry" required onkeydown="if(event.key==='Enter') confirmDeleteWithReason()" />
-      </div>
-      <div class="modal-actions">
-        <button class="btn-secondary" onclick="closeDeleteReasonModal()">Cancel</button>
-        <button class="btn-danger" onclick="confirmDeleteWithReason()">Confirm Delete & Log</button>
-      </div>
+      <div class="form-group" style="margin-bottom: 12px;"><label>Reason *</label><input type="text" id="deleteReasonInput" placeholder="e.g., duplicate entry" required onkeydown="if(event.key==='Enter') confirmDeleteWithReason()" /></div>
+      <div class="modal-actions"><button class="btn-secondary" onclick="closeDeleteReasonModal()">Cancel</button><button class="btn-danger" onclick="confirmDeleteWithReason()">Confirm Delete & Log</button></div>
     </div>
   </div>
 
@@ -1303,26 +460,11 @@
       <h3>Edit Borrower Details</h3>
       <input type="hidden" id="editBorrowerId" />
       <input type="hidden" id="editBorrowerOldName" />
-      <div class="form-group" style="margin-bottom: 12px;">
-        <label>Full Name *</label>
-        <input type="text" id="editBName" required />
-      </div>
-      <div class="form-group" style="margin-bottom: 12px;">
-        <label>PAN Card Number</label>
-        <input type="text" id="editBPan" class="pan-input" maxlength="10" />
-      </div>
-      <div class="form-group" style="margin-bottom: 12px;">
-        <label>Contact / Phone Number *</label>
-        <input type="text" id="editBPhone" required />
-      </div>
-      <div class="form-group" style="margin-bottom: 12px;">
-        <label>Residential / Office Address</label>
-        <input type="text" id="editBAddress" />
-      </div>
-      <div class="modal-actions">
-        <button class="btn-secondary" onclick="closeEditBorrowerModal()">Cancel</button>
-        <button class="btn-primary" onclick="saveBorrowerEdit()">Update Borrower</button>
-      </div>
+      <div class="form-group" style="margin-bottom: 12px;"><label>Full Name *</label><input type="text" id="editBName" required /></div>
+      <div class="form-group" style="margin-bottom: 12px;"><label>PAN Card Number</label><input type="text" id="editBPan" class="pan-input" maxlength="10" /></div>
+      <div class="form-group" style="margin-bottom: 12px;"><label>Contact *</label><input type="text" id="editBPhone" required /></div>
+      <div class="form-group" style="margin-bottom: 12px;"><label>Address</label><input type="text" id="editBAddress" /></div>
+      <div class="modal-actions"><button class="btn-secondary" onclick="closeEditBorrowerModal()">Cancel</button><button class="btn-primary" onclick="saveBorrowerEdit()">Update Borrower</button></div>
     </div>
   </div>
 
@@ -1330,51 +472,21 @@
     <div class="modal-content">
       <h3>Submit Repayment for Approval</h3>
       <input type="hidden" id="repayLoanId" />
-      <div class="form-group" style="margin-bottom: 12px;">
-        <label>Amount (₹) *</label>
-        <input type="number" id="repayAmount" min="0" step="any" required placeholder="Enter amount paid" />
-      </div>
-      <div class="form-group" style="margin-bottom: 12px;">
-        <label>Payment Date *</label>
-        <input type="date" id="repayDate" required />
-      </div>
-      <div class="form-group" style="margin-bottom: 12px;">
-        <label>Payment Time *</label>
-        <input type="time" id="repayTime" required />
-      </div>
-      <div class="form-group" style="margin-bottom: 12px;">
-        <label>Payment Method *</label>
-        <select id="repayMethod">
-          <option value="UPI">UPI / GPay / PhonePe</option>
-          <option value="Bank Transfer">Bank Transfer (IMPS/NEFT)</option>
-          <option value="Cash">Cash</option>
-          <option value="Other">Other</option>
-        </select>
-      </div>
-      <div class="form-group" style="margin-bottom: 12px;">
-        <label>Payment Proof (Screenshot) *</label>
-        <input type="file" id="repayProof" accept="image/*" required />
-      </div>
-      <div class="form-group" style="margin-bottom: 12px;">
-        <label>Notes / Remarks</label>
-        <input type="text" id="repayNotes" placeholder="e.g., Monthly installment" />
-      </div>
-      <div class="modal-actions">
-        <button class="btn-secondary" onclick="closeRepayModal()">Cancel</button>
-        <button class="btn-primary" onclick="submitRepayment()">Submit for Admin Approval</button>
-      </div>
+      <div class="form-group" style="margin-bottom: 12px;"><label>Amount (₹) *</label><input type="number" id="repayAmount" min="0" step="any" required /></div>
+      <div class="form-group" style="margin-bottom: 12px;"><label>Payment Date *</label><input type="date" id="repayDate" required /></div>
+      <div class="form-group" style="margin-bottom: 12px;"><label>Payment Time *</label><input type="time" id="repayTime" required /></div>
+      <div class="form-group" style="margin-bottom: 12px;"><label>Payment Method *</label><select id="repayMethod"><option value="UPI">UPI / GPay / PhonePe</option><option value="Bank Transfer">Bank Transfer (IMPS/NEFT)</option><option value="Cash">Cash</option><option value="Other">Other</option></select></div>
+      <div class="form-group" style="margin-bottom: 12px;"><label>Payment Proof (Screenshot) *</label><input type="file" id="repayProof" accept="image/*" required /></div>
+      <div class="form-group" style="margin-bottom: 12px;"><label>Notes</label><input type="text" id="repayNotes" placeholder="e.g., Monthly installment" /></div>
+      <div class="modal-actions"><button class="btn-secondary" onclick="closeRepayModal()">Cancel</button><button class="btn-primary" onclick="submitRepayment()">Submit for Approval</button></div>
     </div>
   </div>
 
   <div class="modal" id="imageModal">
     <div class="modal-content" style="max-width: 500px; text-align: center;">
       <h3>Transaction Proof Screenshot</h3>
-      <div style="margin-bottom: 16px;">
-        <img id="previewImageLarge" class="preview-img-large" src="" alt="Proof Screenshot" />
-      </div>
-      <div class="modal-actions" style="justify-content: center;">
-        <button class="btn-secondary" onclick="closeImageModal()">Close</button>
-      </div>
+      <img id="previewImageLarge" class="preview-img-large" src="" alt="Proof Screenshot" />
+      <div class="modal-actions" style="justify-content: center;"><button class="btn-secondary" onclick="closeImageModal()">Close</button></div>
     </div>
   </div>
 
@@ -1387,12 +499,14 @@
     let currentUser = { username: "Guest", role: "GUEST", id: null };
     let isAdmin = false;
     let apiToken = sessionStorage.getItem("lendingApiToken") || "";
+
     async function api(path, options={}) {
       const response = await fetch(path, { ...options, headers: { 'Content-Type':'application/json', ...(apiToken ? {Authorization:`Bearer ${apiToken}`} : {}), ...(options.headers||{}) } });
       const body = await response.json().catch(()=>({}));
       if (!response.ok) throw new Error(body.error || `Request failed (${response.status})`);
       return body;
     }
+
     async function loadAppData() {
       const data = await api('/api/data');
       records=data.records||[]; smallProfits=data.smallProfits||[]; internalRecords=data.internalRecords||[];
@@ -1400,6 +514,7 @@
       [records,smallProfits,internalRecords,lenders,borrowers,users].forEach(a=>a.forEach(x=>{if(x.isFrozen===undefined)x.isFrozen=true;}));
       populateDropdowns(); populateInternalDropdowns(); populateSmallProfitDropdowns(); populateReportDropdowns(); populateAssignmentDropdowns(); updateAuthUI();
     }
+
     function populateAssignmentDropdowns() {
       ['loanAssignedUser','spAssignedUser','internalAssignedUser'].forEach(id=>{
         const el=document.getElementById(id); if(!el) return;
@@ -1408,59 +523,71 @@
         const wrapper=el.closest('.admin-assignment'); if(wrapper) wrapper.style.display=isAdmin?'block':'none';
       });
     }
-    records.forEach(r => { if (r.isFrozen === undefined) r.isFrozen = true; });
-    smallProfits.forEach(sp => { if (sp.isFrozen === undefined) sp.isFrozen = true; });
-    internalRecords.forEach(ir => { if (ir.isFrozen === undefined) ir.isFrozen = true; });
-    borrowers.forEach(b => { if (b.isFrozen === undefined) b.isFrozen = true; });
-    lenders.forEach(l => { if (l.isFrozen === undefined) l.isFrozen = true; });
-    users.forEach(u => { if (u.isFrozen === undefined) u.isFrozen = true; });
 
     function getCurrentTimestamp() {
       const now = new Date();
       return now.toISOString().slice(0, 10) + " " + now.toTimeString().slice(0, 8);
     }
 
+    async function handleScreenLogin(e) {
+      e.preventDefault();
+      const uname = document.getElementById("screenUsername").value.trim();
+      const pass = document.getElementById("screenPassword").value;
+      const errEl = document.getElementById("screenLoginError");
+      errEl.textContent = "";
+      if (!uname || !pass) { errEl.textContent = "Enter username and password"; return; }
+      try {
+        const result = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ username: uname, password: pass }) });
+        apiToken = result.token;
+        sessionStorage.setItem('lendingApiToken', apiToken);
+        currentUser = result.user;
+        isAdmin = currentUser.role === 'ADMIN';
+        document.getElementById("screenUsername").value = "";
+        document.getElementById("screenPassword").value = "";
+        await loadAppData();
+      } catch (err) {
+        errEl.textContent = err.message || "Login failed";
+      }
+    }
+
     function updateAuthUI() {
       const btn = document.getElementById("authBtn");
       const badge = document.getElementById("authRoleBadge");
+      const loginScreen = document.getElementById("loginScreen");
+      const appScreen = document.getElementById("appScreen");
+
+      if (currentUser.username === "Guest") {
+        loginScreen.style.display = "flex";
+        appScreen.style.display = "none";
+        setTimeout(() => document.getElementById("screenUsername")?.focus(), 100);
+        return;
+      }
+      loginScreen.style.display = "none";
+      appScreen.style.display = "block";
+
       if (currentUser.username !== "Guest") {
         btn.textContent = `Logout (${currentUser.username})`;
         btn.className = "btn-danger";
         badge.textContent = `${currentUser.username} (${currentUser.role})`;
         badge.className = currentUser.role === "ADMIN" ? "auth-badge admin" : "auth-badge user";
-      } else {
-        btn.textContent = "Login / Switch User";
-        btn.className = "btn-primary";
-        badge.textContent = "Guest / View Only";
-        badge.className = "auth-badge user";
       }
 
       document.querySelectorAll("form input, form select, form button").forEach(el => {
         if (!isAdmin) {
           if (el.tagName === 'INPUT' || el.tagName === 'SELECT') {
-            if (!el.classList.contains('search-input') && !el.classList.contains('filter-select')) {
-              el.disabled = true;
-            }
-          } else if (el.tagName === 'BUTTON' && !el.classList.contains('btn-secondary')) {
-            el.disabled = true;
-          }
-        } else {
-          el.disabled = false;
-        }
+            if (!el.classList.contains('search-input') && !el.classList.contains('filter-select')) el.disabled = true;
+          } else if (el.tagName === 'BUTTON' && !el.classList.contains('btn-secondary')) el.disabled = true;
+        } else el.disabled = false;
       });
 
-      // Show/hide admin-only tabs
       const adminOnlyTabs = ['tab-users', 'tab-repayment-approvals'];
       adminOnlyTabs.forEach(id => {
         const tab = document.getElementById(id);
         if (tab) tab.style.display = isAdmin ? '' : 'none';
       });
-      // If non-admin is on an admin-only page, bounce to ledger
       if (!isAdmin) {
         const active = document.querySelector('.page-section.active');
-        if (active && (active.id === 'page-users' || active.id === 'page-repayment-approvals')) {
-          switchPage('ledger');
-        }
+        if (active && (active.id === 'page-users' || active.id === 'page-repayment-approvals')) switchPage('ledger');
       }
 
       renderTable();
@@ -1483,25 +610,7 @@
           isAdmin = false; records=[];smallProfits=[];internalRecords=[];lenders=[];borrowers=[];transactionLogs=[];deletedLogs=[];users=[];
           updateAuthUI();
         }
-      } else {
-        document.getElementById("loginUsernameInput").value = "";
-        document.getElementById("adminPasswordInput").value = "";
-        document.getElementById("adminLoginModal").classList.add("open");
-        setTimeout(() => document.getElementById("loginUsernameInput").focus(), 100);
       }
-    }
-
-    function closeAdminModal() {
-      document.getElementById("adminLoginModal").classList.remove("open");
-    }
-
-    async function verifyAdminPassword() {
-      const uname=document.getElementById("loginUsernameInput").value.trim();
-      const pass=document.getElementById("adminPasswordInput").value;
-      try { const result=await api('/api/auth/login',{method:'POST',body:JSON.stringify({username:uname,password:pass})});
-        apiToken=result.token; sessionStorage.setItem('lendingApiToken',apiToken); currentUser=result.user; isAdmin=currentUser.role==='ADMIN';
-        closeAdminModal(); await loadAppData();
-      } catch(e) { alert(e.message); }
     }
 
     function switchPage(page) {
@@ -1509,7 +618,6 @@
       document.querySelectorAll(".nav-tab").forEach((el) => el.classList.remove("active"));
       document.getElementById(`page-${page}`).classList.add("active");
       document.getElementById(`tab-${page}`).classList.add("active");
-
       if (page === "lenders") renderLendersPage();
       else if (page === "borrowers") renderBorrowersPage();
       else if (page === "logs") renderLogsPage();
@@ -1526,11 +634,9 @@
       document.getElementById("subRepLender").style.display = subTab === 'lender' ? 'block' : 'none';
       document.getElementById("subRepBorrower").style.display = subTab === 'borrower' ? 'block' : 'none';
       document.getElementById("subRepConsolidated").style.display = subTab === 'consolidated' ? 'block' : 'none';
-
       document.getElementById("repTabLender").className = subTab === 'lender' ? 'btn-primary' : 'btn-secondary';
       document.getElementById("repTabBorrower").className = subTab === 'borrower' ? 'btn-primary' : 'btn-secondary';
       document.getElementById("repTabConsolidated").className = subTab === 'consolidated' ? 'btn-primary' : 'btn-secondary';
-
       if (subTab === 'consolidated') renderConsolidatedReport();
     }
 
@@ -1557,11 +663,9 @@
       const filterLenderSelect = document.getElementById("lenderFilter");
       const editLenderSelect = document.getElementById("editLenderSelect");
       const currentLenderFilter = filterLenderSelect.value;
-
       loanLenderSelect.innerHTML = `<option value="">-- Select Lender --</option>`;
       filterLenderSelect.innerHTML = `<option value="ALL">All Lenders</option>`;
       editLenderSelect.innerHTML = `<option value="">-- Unassigned --</option>`;
-
       lenders.forEach((l) => {
         loanLenderSelect.add(new Option(l.name, l.name));
         filterLenderSelect.add(new Option(l.name, l.name));
@@ -1573,11 +677,9 @@
       const filterBorrowerSelect = document.getElementById("borrowerFilter");
       const editBorrowerSelect = document.getElementById("editBorrowerSelect");
       const currentBorrowerFilter = filterBorrowerSelect.value;
-
       loanBorrowerSelect.innerHTML = `<option value="">-- Select Borrower --</option>`;
       filterBorrowerSelect.innerHTML = `<option value="ALL">All Borrowers</option>`;
       editBorrowerSelect.innerHTML = `<option value="">-- Select Borrower --</option>`;
-
       [...borrowers].sort((a, b) => a.name.localeCompare(b.name)).forEach((b) => {
         const label = b.pan ? `${b.name} (${b.pan})` : b.name;
         loanBorrowerSelect.add(new Option(label, b.name));
@@ -1593,7 +695,6 @@
       repLender.innerHTML = `<option value="">-- Select Lender --</option>`;
       lenders.forEach(l => repLender.add(new Option(l.name, l.name)));
       repLender.value = curLender;
-
       const repBorrower = document.getElementById("reportBorrowerSelect");
       const curBorrower = repBorrower.value;
       repBorrower.innerHTML = `<option value="">-- Select Borrower --</option>`;
@@ -1606,20 +707,12 @@
       const sumGrid = document.getElementById("lenderReportSummary");
       const tableWrapper = document.getElementById("lenderReportTableWrapper");
       const tbody = document.getElementById("repLenderBody");
-
-      if (!lenderName) {
-        sumGrid.style.display = "none";
-        tableWrapper.style.display = "none";
-        return;
-      }
-
+      if (!lenderName) { sumGrid.style.display = "none"; tableWrapper.style.display = "none"; return; }
       sumGrid.style.display = "grid";
       tableWrapper.style.display = "block";
       tbody.innerHTML = "";
-
       const lLoans = records.filter(r => r.lender === lenderName);
       let totalLent = 0, totalProfit = 0, totalRepaid = 0;
-
       lLoans.forEach((r, idx) => {
         const bMaster = borrowers.find(b => b.name === r.name);
         const spTotal = getLoanSmallProfitsTotal(r.id);
@@ -1627,28 +720,9 @@
         const totalDue = r.principal + profitEarned;
         const balance = Math.max(0, totalDue - r.repaid);
         const isCleared = balance <= 0;
-
-        totalLent += r.principal;
-        totalProfit += profitEarned;
-        totalRepaid += r.repaid;
-
-        tbody.innerHTML += `
-          <tr>
-            <td>${idx + 1}</td>
-            <td><strong>${r.name}</strong></td>
-            <td>${bMaster ? bMaster.phone || "-" : r.contact || "-"}</td>
-            <td>${bMaster && bMaster.pan ? `<span class="pan-code">${bMaster.pan}</span>` : (r.panCard ? `<span class="pan-code">${r.panCard}</span>` : "-")}</td>
-            <td>${r.dateGiven}</td>
-            <td>₹${r.principal.toLocaleString()}</td>
-            <td>₹${profitEarned.toLocaleString()}</td>
-            <td>₹${totalDue.toLocaleString()}</td>
-            <td style="color: var(--success);">₹${r.repaid.toLocaleString()}</td>
-            <td style="color: ${balance > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight: bold;">₹${balance.toLocaleString()}</td>
-            <td><span class="badge ${isCleared ? 'badge-cleared' : 'badge-active'}">${isCleared ? 'Cleared' : 'Active'}</span></td>
-          </tr>
-        `;
+        totalLent += r.principal; totalProfit += profitEarned; totalRepaid += r.repaid;
+        tbody.innerHTML += `<tr><td>${idx + 1}</td><td><strong>${r.name}</strong></td><td>${bMaster ? bMaster.phone || "-" : r.contact || "-"}</td><td>${bMaster && bMaster.pan ? `<span class="pan-code">${bMaster.pan}</span>` : (r.panCard ? `<span class="pan-code">${r.panCard}</span>` : "-")}</td><td>${r.dateGiven}</td><td>₹${r.principal.toLocaleString()}</td><td>₹${profitEarned.toLocaleString()}</td><td>₹${totalDue.toLocaleString()}</td><td style="color: var(--success);">₹${r.repaid.toLocaleString()}</td><td style="color: ${balance > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight: bold;">₹${balance.toLocaleString()}</td><td><span class="badge ${isCleared ? 'badge-cleared' : 'badge-active'}">${isCleared ? 'Cleared' : 'Active'}</span></td></tr>`;
       });
-
       document.getElementById("repLenderLent").textContent = "₹" + totalLent.toLocaleString();
       document.getElementById("repLenderProfit").textContent = "₹" + totalProfit.toLocaleString();
       document.getElementById("repLenderTotal").textContent = "₹" + (totalLent + totalProfit).toLocaleString();
@@ -1660,46 +734,21 @@
       const sumGrid = document.getElementById("borrowerReportSummary");
       const tableWrapper = document.getElementById("borrowerReportTableWrapper");
       const tbody = document.getElementById("repBorrowerBody");
-
-      if (!borrowerName) {
-        sumGrid.style.display = "none";
-        tableWrapper.style.display = "none";
-        return;
-      }
-
+      if (!borrowerName) { sumGrid.style.display = "none"; tableWrapper.style.display = "none"; return; }
       sumGrid.style.display = "grid";
       tableWrapper.style.display = "block";
       tbody.innerHTML = "";
-
       const bLoans = records.filter(r => r.name === borrowerName);
       let totalBorrowed = 0, totalProfit = 0, totalRepaid = 0;
-
       bLoans.forEach((r, idx) => {
         const spTotal = getLoanSmallProfitsTotal(r.id);
         const profitEarned = r.profit + spTotal;
         const totalDue = r.principal + profitEarned;
         const balance = Math.max(0, totalDue - r.repaid);
         const isCleared = balance <= 0;
-
-        totalBorrowed += r.principal;
-        totalProfit += profitEarned;
-        totalRepaid += r.repaid;
-
-        tbody.innerHTML += `
-          <tr>
-            <td>${idx + 1}</td>
-            <td><span class="badge badge-lender">${r.lender}</span></td>
-            <td>${r.dateGiven}</td>
-            <td>₹${r.principal.toLocaleString()}</td>
-            <td>₹${profitEarned.toLocaleString()}</td>
-            <td>₹${totalDue.toLocaleString()}</td>
-            <td style="color: var(--success);">₹${r.repaid.toLocaleString()}</td>
-            <td style="color: ${balance > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight: bold;">₹${balance.toLocaleString()}</td>
-            <td><span class="badge ${isCleared ? 'badge-cleared' : 'badge-active'}">${isCleared ? 'Cleared' : 'Active'}</span></td>
-          </tr>
-        `;
+        totalBorrowed += r.principal; totalProfit += profitEarned; totalRepaid += r.repaid;
+        tbody.innerHTML += `<tr><td>${idx + 1}</td><td><span class="badge badge-lender">${r.lender}</span></td><td>${r.dateGiven}</td><td>₹${r.principal.toLocaleString()}</td><td>₹${profitEarned.toLocaleString()}</td><td>₹${totalDue.toLocaleString()}</td><td style="color: var(--success);">₹${r.repaid.toLocaleString()}</td><td style="color: ${balance > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight: bold;">₹${balance.toLocaleString()}</td><td><span class="badge ${isCleared ? 'badge-cleared' : 'badge-active'}">${isCleared ? 'Cleared' : 'Active'}</span></td></tr>`;
       });
-
       document.getElementById("repBorrowerBorrowed").textContent = "₹" + totalBorrowed.toLocaleString();
       document.getElementById("repBorrowerProfit").textContent = "₹" + totalProfit.toLocaleString();
       document.getElementById("repBorrowerTotal").textContent = "₹" + (totalBorrowed + totalProfit).toLocaleString();
@@ -1709,36 +758,16 @@
     function renderConsolidatedReport() {
       const tbody = document.getElementById("conBody");
       tbody.innerHTML = "";
-
       let cLent = 0, cProfit = 0, cRepaid = 0;
-
       records.forEach((r, idx) => {
         const spTotal = getLoanSmallProfitsTotal(r.id);
         const profitEarned = r.profit + spTotal;
         const totalDue = r.principal + profitEarned;
         const balance = Math.max(0, totalDue - r.repaid);
         const isCleared = balance <= 0;
-
-        cLent += r.principal;
-        cProfit += profitEarned;
-        cRepaid += r.repaid;
-
-        tbody.innerHTML += `
-          <tr>
-            <td>${idx + 1}</td>
-            <td><span class="badge badge-lender">${r.lender}</span></td>
-            <td><strong>${r.name}</strong></td>
-            <td>${r.dateGiven}</td>
-            <td>₹${r.principal.toLocaleString()}</td>
-            <td>₹${profitEarned.toLocaleString()}</td>
-            <td>₹${totalDue.toLocaleString()}</td>
-            <td style="color: var(--success);">₹${r.repaid.toLocaleString()}</td>
-            <td style="color: ${balance > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight: bold;">₹${balance.toLocaleString()}</td>
-            <td><span class="badge ${isCleared ? 'badge-cleared' : 'badge-active'}">${isCleared ? 'Cleared' : 'Active'}</span></td>
-          </tr>
-        `;
+        cLent += r.principal; cProfit += profitEarned; cRepaid += r.repaid;
+        tbody.innerHTML += `<tr><td>${idx + 1}</td><td><span class="badge badge-lender">${r.lender}</span></td><td><strong>${r.name}</strong></td><td>${r.dateGiven}</td><td>₹${r.principal.toLocaleString()}</td><td>₹${profitEarned.toLocaleString()}</td><td>₹${totalDue.toLocaleString()}</td><td style="color: var(--success);">₹${r.repaid.toLocaleString()}</td><td style="color: ${balance > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight: bold;">₹${balance.toLocaleString()}</td><td><span class="badge ${isCleared ? 'badge-cleared' : 'badge-active'}">${isCleared ? 'Cleared' : 'Active'}</span></td></tr>`;
       });
-
       document.getElementById("conLent").textContent = "₹" + cLent.toLocaleString();
       document.getElementById("conProfit").textContent = "₹" + cProfit.toLocaleString();
       document.getElementById("conTotal").textContent = "₹" + (cLent + cProfit).toLocaleString();
@@ -1750,20 +779,15 @@
       const toSelect = document.getElementById("internalLenderTo");
       fromSelect.innerHTML = `<option value="">-- Select Creditor Lender --</option>`;
       toSelect.innerHTML = `<option value="">-- Select Borrower Lender --</option>`;
-      lenders.forEach((l) => {
-        fromSelect.add(new Option(l.name, l.name));
-        toSelect.add(new Option(l.name, l.name));
-      });
+      lenders.forEach((l) => { fromSelect.add(new Option(l.name, l.name)); toSelect.add(new Option(l.name, l.name)); });
     }
 
     function populateSmallProfitDropdowns() {
       const spBorrowerSelect = document.getElementById("spBorrowerSelect");
       const spBorrowerFilter = document.getElementById("spBorrowerFilter");
       const currentSpFilter = spBorrowerFilter.value;
-
       spBorrowerSelect.innerHTML = `<option value="">-- Select Borrower --</option>`;
       spBorrowerFilter.innerHTML = `<option value="ALL">All Borrowers</option>`;
-
       [...borrowers].sort((a, b) => a.name.localeCompare(b.name)).forEach((b) => {
         spBorrowerSelect.add(new Option(b.name, b.name));
         spBorrowerFilter.add(new Option(b.name, b.name));
@@ -1777,11 +801,10 @@
       const spLoanSelect = document.getElementById("spLoanSelect");
       spLoanSelect.innerHTML = `<option value="">-- Select Active Loan / Lender --</option>`;
       if (!selectedBorrower) return;
-
       records.filter((r) => r.name === selectedBorrower).forEach((r) => {
         const totalDue = r.principal + r.profit + getLoanSmallProfitsTotal(r.id);
         const balance = Math.max(0, totalDue - r.repaid);
-        spLoanSelect.add(new Option(`Lender: ${r.lender} | Principal: ₹${r.principal.toLocaleString()} | Balance Due: ₹${balance.toLocaleString()}`, r.id));
+        spLoanSelect.add(new Option(`Lender: ${r.lender} | Principal: ₹${r.principal.toLocaleString()} | Balance: ₹${balance.toLocaleString()}`, r.id));
       });
     }
 
@@ -1790,8 +813,6 @@
       const b = borrowers.find((item) => item.name === selectedName);
       document.getElementById("contact").value = b ? b.phone || "" : "";
       document.getElementById("panCard").value = b ? b.pan || "" : "";
-
-      // Auto-select the borrower's linked user for assignment
       const userSelect = document.getElementById("loanAssignedUser");
       if (b && b.linkedUsername) {
         const linkedUser = users.find(u => u.username === b.linkedUsername && u.role === 'TRANSACTION_USER' && !u.isFrozen);
@@ -1808,10 +829,8 @@
       const dateVal = document.getElementById("spDate").value;
       const descVal = document.getElementById("spDescription").value.trim();
       const isReceived = document.querySelector('input[name="spReceived"]:checked').value === "yes";
-
       const loanRecord = records.find((r) => r.id === loanIdVal);
       if (!loanRecord) return alert("Invalid loan selected.");
-
       if (isReceived) {
         const file = document.getElementById("spProof").files[0];
         const methodVal = document.getElementById("spMethod").value;
@@ -1819,46 +838,14 @@
           const reader = new FileReader();
           reader.onload = (ev) => saveSmallProfitRecord(loanIdVal, borrowerVal, loanRecord.lender, amountVal, dateVal, descVal, true, methodVal, ev.target.result);
           reader.readAsDataURL(file);
-        } else {
-          saveSmallProfitRecord(loanIdVal, borrowerVal, loanRecord.lender, amountVal, dateVal, descVal, true, methodVal, "");
-        }
-      } else {
-        saveSmallProfitRecord(loanIdVal, borrowerVal, loanRecord.lender, amountVal, dateVal, descVal, false, "Pending", "");
-      }
+        } else saveSmallProfitRecord(loanIdVal, borrowerVal, loanRecord.lender, amountVal, dateVal, descVal, true, methodVal, "");
+      } else saveSmallProfitRecord(loanIdVal, borrowerVal, loanRecord.lender, amountVal, dateVal, descVal, false, "Pending", "");
     });
 
     function saveSmallProfitRecord(loanId, borrower, lender, amount, date, description, isReceived, method, proofUrl) {
-      smallProfits.unshift({
-        id: Date.now(),
-        loanId,
-        borrower,
-        lender,
-        amount,
-        date,
-        description,
-        isReceived,
-        method,
-        proof: proofUrl,
-        isFrozen: true,
-        assignedUserId: document.getElementById("spAssignedUser").value ? Number(document.getElementById("spAssignedUser").value) : null
-      });
+      smallProfits.unshift({ id: Date.now(), loanId, borrower, lender, amount, date, description, isReceived, method, proof: proofUrl, isFrozen: true, assignedUserId: document.getElementById("spAssignedUser").value ? Number(document.getElementById("spAssignedUser").value) : null });
       if (isReceived) {
-        transactionLogs.unshift({
-          id: Date.now() + 1,
-          loanId,
-          timestamp: getCurrentTimestamp(),
-          type: "INFLOW",
-          lender,
-          borrower,
-          category: "Small Profit Payout (Received)",
-          method,
-          principal: 0,
-          profit: amount,
-          total: amount,
-          notes: `Small Profit Received: ${description}`,
-          proof: proofUrl,
-          assignedUserId: document.getElementById("spAssignedUser").value ? Number(document.getElementById("spAssignedUser").value) : null
-        });
+        transactionLogs.unshift({ id: Date.now() + 1, loanId, timestamp: getCurrentTimestamp(), type: "INFLOW", lender, borrower, category: "Small Profit Payout (Received)", method, principal: 0, profit: amount, total: amount, notes: `Small Profit Received: ${description}`, proof: proofUrl, assignedUserId: document.getElementById("spAssignedUser").value ? Number(document.getElementById("spAssignedUser").value) : null });
       }
       saveData();
       document.getElementById("smallProfitForm").reset();
@@ -1873,57 +860,21 @@
       const lenderVal = document.getElementById("lenderSelect").value;
       const borrowerVal = document.getElementById("borrowerSelect").value;
       const file = document.getElementById("paymentProof").files[0];
-
       if (file) {
         const reader = new FileReader();
         reader.onload = (ev) => saveNewLoan(lenderVal, borrowerVal, ev.target.result);
         reader.readAsDataURL(file);
-      } else {
-        saveNewLoan(lenderVal, borrowerVal, "");
-      }
+      } else saveNewLoan(lenderVal, borrowerVal, "");
     });
 
     function saveNewLoan(lenderVal, borrowerVal, proofDataUrl) {
       const bObj = borrowers.find((b) => b.name === borrowerVal);
       const principalVal = parseFloat(document.getElementById("principal").value) || 0;
-      const profitVal = 0;
       const methodVal = document.getElementById("paymentMethod").value;
       const dateVal = document.getElementById("dateGiven").value;
       const loanId = Date.now();
-
-      records.unshift({
-        id: loanId,
-        lender: lenderVal,
-        name: borrowerVal,
-        contact: bObj ? bObj.phone : document.getElementById("contact").value.trim(),
-        panCard: bObj ? bObj.pan : document.getElementById("panCard").value.trim().toUpperCase(),
-        principal: principalVal,
-        profit: profitVal,
-        paymentMethod: methodVal,
-        proof: proofDataUrl,
-        repaid: 0,
-        dateGiven: dateVal,
-        isFrozen: true,
-        assignedUserId: document.getElementById("loanAssignedUser").value ? Number(document.getElementById("loanAssignedUser").value) : null
-      });
-
-      transactionLogs.unshift({
-        id: Date.now() + 1,
-        loanId,
-        timestamp: dateVal + " 00:00:00",
-        type: "OUTFLOW",
-        lender: lenderVal,
-        borrower: borrowerVal,
-        category: "Principal Disbursement",
-        method: methodVal,
-        principal: principalVal,
-        profit: 0,
-        total: principalVal,
-        notes: "Initial Loan Disbursed",
-        proof: proofDataUrl,
-        assignedUserId: document.getElementById("loanAssignedUser").value ? Number(document.getElementById("loanAssignedUser").value) : null
-      });
-
+      records.unshift({ id: loanId, lender: lenderVal, name: borrowerVal, contact: bObj ? bObj.phone : document.getElementById("contact").value.trim(), panCard: bObj ? bObj.pan : document.getElementById("panCard").value.trim().toUpperCase(), principal: principalVal, profit: 0, paymentMethod: methodVal, proof: proofDataUrl, repaid: 0, dateGiven: dateVal, isFrozen: true, assignedUserId: document.getElementById("loanAssignedUser").value ? Number(document.getElementById("loanAssignedUser").value) : null });
+      transactionLogs.unshift({ id: Date.now() + 1, loanId, timestamp: dateVal + " 00:00:00", type: "OUTFLOW", lender: lenderVal, borrower: borrowerVal, category: "Principal Disbursement", method: methodVal, principal: principalVal, profit: 0, total: principalVal, notes: "Initial Loan Disbursed", proof: proofDataUrl, assignedUserId: document.getElementById("loanAssignedUser").value ? Number(document.getElementById("loanAssignedUser").value) : null });
       saveData();
       document.getElementById("loanForm").reset();
       document.getElementById("dateGiven").valueAsDate = new Date();
@@ -1934,52 +885,31 @@
       if (!isAdmin) return alert("Admin privileges required.");
       const name = document.getElementById("bName").value.trim();
       if (borrowers.some((b) => b.name.toLowerCase() === name.toLowerCase())) return alert("Borrower already exists.");
-
       const pan = document.getElementById("bPan").value.trim().toUpperCase();
       const phone = document.getElementById("bPhone").value.trim();
       const address = document.getElementById("bAddress").value.trim();
-
-      // Generate a unique username from the borrower name
       let baseUsername = name.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 20);
       if (baseUsername.length < 3) baseUsername = 'borrower' + String(Date.now()).slice(-6);
       const existingUsernames = users.map(u => u.username.toLowerCase());
       let username = baseUsername, counter = 1;
       while (existingUsernames.includes(username)) { username = baseUsername + counter++; }
-
-      // Generate default password
       const firstName = name.split(/\s+/)[0].replace(/[^a-zA-Z]/g, '') || 'User';
       const year = new Date().getFullYear();
       let defaultPassword = `${firstName}@${year}`;
       if (defaultPassword.length < 8) defaultPassword = `Welcome@${year}`;
-
       try {
-        const created = await api('/api/users', {
-          method: 'POST',
-          body: JSON.stringify({ username, password: defaultPassword, role: 'TRANSACTION_USER' })
-        });
-
-        borrowers.push({
-          id: Date.now(),
-          name, pan, phone, address,
-          isFrozen: true,
-          linkedUsername: username
-        });
-
+        await api('/api/users', { method: 'POST', body: JSON.stringify({ username, password: defaultPassword, role: 'TRANSACTION_USER' }) });
+        borrowers.push({ id: Date.now(), name, pan, phone, address, isFrozen: true, linkedUsername: username });
         users = await api('/api/users');
         saveData();
         populateAssignmentDropdowns();
+        renderUsersPage();
         this.reset();
-
-        alert(
-          `✓ Borrower "${name}" added successfully.\n\n` +
-          `User account created for this borrower:\n` +
-          `Username: ${username}\n` +
-          `Password: ${defaultPassword}\n\n` +
-          `Share these credentials with the borrower. They can log in and see their assigned loans.\n\n` +
-          `(You can reset the password later from User Management.)`
-        );
+        alert(`✓ Borrower "${name}" added successfully.\n\nLOGIN CREDENTIALS:\nUsername: ${username}\nPassword: ${defaultPassword}\n\nShare these with the borrower.\nThey can log in and see only their assigned loans.`);
+        if (confirm("Go to User Management to view the new user now?")) switchPage('users');
       } catch (err) {
-        alert('Could not create user account: ' + err.message);
+        alert('❌ Could not create user account:\n' + err.message + '\n\nCheck Render logs for details.');
+        return;
       }
     });
 
@@ -1988,21 +918,24 @@
       if (!isAdmin) return alert("Admin privileges required.");
       const name = document.getElementById("lenderName").value.trim();
       if (lenders.some((l) => l.name.toLowerCase() === name.toLowerCase())) return alert("Lender already exists.");
-      lenders.push({
-        id: Date.now(),
-        name,
-        phone: document.getElementById("lenderPhone").value.trim(),
-        isFrozen: true
-      });
+      lenders.push({ id: Date.now(), name, phone: document.getElementById("lenderPhone").value.trim(), isFrozen: true });
       saveData();
       this.reset();
     });
 
     document.getElementById("userForm").addEventListener("submit", async function (e) {
       e.preventDefault(); if(!isAdmin) return alert('Admin privileges required.');
-      const username=document.getElementById('newUsername').value.trim(); const password=document.getElementById('newPassword').value; const role=document.getElementById('newUserRole').value;
-      try { await api('/api/users',{method:'POST',body:JSON.stringify({username,password,role})}); users=await api('/api/users'); this.reset(); populateAssignmentDropdowns(); renderUsersPage(); alert('User created successfully!'); }
-      catch(err){alert(err.message);}
+      const username=document.getElementById('newUsername').value.trim();
+      const password=document.getElementById('newPassword').value;
+      const role=document.getElementById('newUserRole').value;
+      try {
+        await api('/api/users',{method:'POST',body:JSON.stringify({username,password,role})});
+        users=await api('/api/users');
+        this.reset();
+        populateAssignmentDropdowns();
+        renderUsersPage();
+        alert('User created successfully!');
+      } catch(err){alert(err.message);}
     });
 
     document.getElementById("internalForm").addEventListener("submit", function (e) {
@@ -2016,9 +949,7 @@
         const reader = new FileReader();
         reader.onload = (ev) => saveInternalLoan(fromLender, toLender, ev.target.result);
         reader.readAsDataURL(file);
-      } else {
-        saveInternalLoan(fromLender, toLender, "");
-      }
+      } else saveInternalLoan(fromLender, toLender, "");
     });
 
     function saveInternalLoan(fromLender, toLender, proofDataUrl) {
@@ -2027,38 +958,8 @@
       const methodVal = document.getElementById("internalMethod").value;
       const dateVal = document.getElementById("internalDate").value;
       const recordId = Date.now();
-
-      internalRecords.unshift({
-        id: recordId,
-        lenderFrom: fromLender,
-        lenderTo: toLender,
-        principal: principalVal,
-        profit: profitVal,
-        method: methodVal,
-        dateGiven: dateVal,
-        proof: proofDataUrl,
-        repaid: 0,
-        isFrozen: true,
-        assignedUserId: document.getElementById("internalAssignedUser").value ? Number(document.getElementById("internalAssignedUser").value) : null
-      });
-
-      transactionLogs.unshift({
-        id: Date.now() + 1,
-        loanId: recordId,
-        timestamp: dateVal + " 00:00:00",
-        type: "OUTFLOW",
-        lender: fromLender,
-        borrower: `[Internal] ${toLender}`,
-        category: "Inter-Lender Transfer (Loan Out)",
-        method: methodVal,
-        principal: principalVal,
-        profit: 0,
-        total: principalVal,
-        notes: `Inter-lender loan to ${toLender}`,
-        proof: proofDataUrl,
-        assignedUserId: document.getElementById("internalAssignedUser").value ? Number(document.getElementById("internalAssignedUser").value) : null
-      });
-
+      internalRecords.unshift({ id: recordId, lenderFrom: fromLender, lenderTo: toLender, principal: principalVal, profit: profitVal, method: methodVal, dateGiven: dateVal, proof: proofDataUrl, repaid: 0, isFrozen: true, assignedUserId: document.getElementById("internalAssignedUser").value ? Number(document.getElementById("internalAssignedUser").value) : null });
+      transactionLogs.unshift({ id: Date.now() + 1, loanId: recordId, timestamp: dateVal + " 00:00:00", type: "OUTFLOW", lender: fromLender, borrower: `[Internal] ${toLender}`, category: "Inter-Lender Transfer (Loan Out)", method: methodVal, principal: principalVal, profit: 0, total: principalVal, notes: `Inter-lender loan to ${toLender}`, proof: proofDataUrl, assignedUserId: document.getElementById("internalAssignedUser").value ? Number(document.getElementById("internalAssignedUser").value) : null });
       saveData();
       document.getElementById("internalForm").reset();
       document.getElementById("internalProfit").value = 0;
@@ -2067,14 +968,13 @@
 
     function renderTable() {
       const tbody = document.getElementById("ledgerBody");
+      if (!tbody) return;
       const search = document.getElementById("searchInput").value.toLowerCase();
       const statusFilter = document.getElementById("statusFilter").value;
       const lenderFilter = document.getElementById("lenderFilter").value;
       const borrowerFilter = document.getElementById("borrowerFilter").value;
       tbody.innerHTML = "";
-
       let sumLent = 0, sumRepaid = 0, sumProfit = 0, sumPending = 0;
-
       records.forEach((rec) => {
         const bMaster = borrowers.find((b) => b.name === rec.name);
         const displayContact = bMaster ? bMaster.phone : rec.contact;
@@ -2085,56 +985,22 @@
         const balance = Math.max(0, totalDue - rec.repaid);
         const isCleared = balance <= 0;
         const isFrozen = rec.isFrozen === true;
-
         if (!rec.name.toLowerCase().includes(search) && !(displayContact || "").toLowerCase().includes(search) && !(displayPan || "").toLowerCase().includes(search)) return;
         if (lenderFilter !== "ALL" && rec.lender !== lenderFilter) return;
         if (borrowerFilter !== "ALL" && rec.name !== borrowerFilter) return;
         if (statusFilter === "ACTIVE" && (isCleared || isFrozen)) return;
         if (statusFilter === "CLEARED" && !isCleared) return;
         if (statusFilter === "FROZEN" && !isFrozen) return;
-
-        sumLent += rec.principal;
-        sumRepaid += rec.repaid;
-        sumProfit += totalProfitEarned;
-        sumPending += balance;
-
+        sumLent += rec.principal; sumRepaid += rec.repaid; sumProfit += totalProfitEarned; sumPending += balance;
         const proofHtml = rec.proof ? `<img src="${rec.proof}" class="proof-thumb" onclick="openImageModal('${rec.proof}')" />` : `-`;
         const tr = document.createElement("tr");
         if (isFrozen) tr.classList.add("row-frozen");
-
         const canDelete = isAdmin && !isFrozen;
         const isTransactionUser = currentUser.role === 'TRANSACTION_USER';
         const canRepay = isTransactionUser && balance > 0;
-
-        tr.innerHTML = `
-          <td>${records.indexOf(rec) + 1}</td>
-          <td><span class="badge badge-lender">${rec.lender}</span></td>
-          <td><strong>${rec.name}</strong></td>
-          <td>${displayContact || "-"}</td>
-          <td>${displayPan ? `<span class="pan-code">${displayPan}</span>` : "-"}</td>
-          <td>${rec.dateGiven}</td>
-          <td><span class="badge badge-pay">${rec.paymentMethod}</span></td>
-          <td>${proofHtml}</td>
-          <td>₹${rec.principal.toLocaleString()}</td>
-          <td>₹${rec.profit.toLocaleString()}</td>
-          <td style="color: var(--primary);">+₹${spTotal.toLocaleString()}</td>
-          <td><strong>₹${totalProfitEarned.toLocaleString()}</strong></td>
-          <td>₹${totalDue.toLocaleString()}</td>
-          <td style="color: var(--success);">₹${rec.repaid.toLocaleString()}</td>
-          <td style="color: ${balance > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight: bold;">₹${balance.toLocaleString()}</td>
-          <td><span class="badge ${isFrozen ? 'badge-frozen' : (isCleared ? 'badge-cleared' : 'badge-active')}">${isFrozen ? 'Frozen' : (isCleared ? 'Cleared' : 'Active')}</span></td>
-          <td class="actions-cell">
-            ${isAdmin ? `
-              <button class="btn-success btn-sm" onclick="openModal(${rec.id})">+ Return</button>
-              <button class="btn-warning btn-sm" onclick="toggleFreeze('EXTERNAL', ${rec.id})">${isFrozen ? 'Unfreeze' : 'Freeze'}</button>
-              <button class="btn-danger btn-sm" onclick="promptDelete(${rec.id}, 'EXTERNAL')" ${!canDelete ? 'disabled' : ''} title="${isFrozen ? 'Unfreeze first to delete' : 'Delete entry'}">Delete</button>
-            ` : ''}
-            ${canRepay ? `<button class="btn-primary btn-sm" onclick="openRepayModal(${rec.id})">💸 Repay</button>` : ''}
-          </td>
-        `;
+        tr.innerHTML = `<td>${records.indexOf(rec) + 1}</td><td><span class="badge badge-lender">${rec.lender}</span></td><td><strong>${rec.name}</strong></td><td>${displayContact || "-"}</td><td>${displayPan ? `<span class="pan-code">${displayPan}</span>` : "-"}</td><td>${rec.dateGiven}</td><td><span class="badge badge-pay">${rec.paymentMethod}</span></td><td>${proofHtml}</td><td>₹${rec.principal.toLocaleString()}</td><td>₹${rec.profit.toLocaleString()}</td><td style="color: var(--primary);">+₹${spTotal.toLocaleString()}</td><td><strong>₹${totalProfitEarned.toLocaleString()}</strong></td><td>₹${totalDue.toLocaleString()}</td><td style="color: var(--success);">₹${rec.repaid.toLocaleString()}</td><td style="color: ${balance > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight: bold;">₹${balance.toLocaleString()}</td><td><span class="badge ${isFrozen ? 'badge-frozen' : (isCleared ? 'badge-cleared' : 'badge-active')}">${isFrozen ? 'Frozen' : (isCleared ? 'Cleared' : 'Active')}</span></td><td class="actions-cell">${isAdmin ? `<button class="btn-success btn-sm" onclick="openModal(${rec.id})">+ Return</button><button class="btn-warning btn-sm" onclick="toggleFreeze('EXTERNAL', ${rec.id})">${isFrozen ? 'Unfreeze' : 'Freeze'}</button><button class="btn-danger btn-sm" onclick="promptDelete(${rec.id}, 'EXTERNAL')" ${!canDelete ? 'disabled' : ''}>Delete</button>` : ''}${canRepay ? `<button class="btn-primary btn-sm" onclick="openRepayModal(${rec.id})">💸 Repay</button>` : ''}</td>`;
         tbody.appendChild(tr);
       });
-
       document.getElementById("totalLent").textContent = "₹" + sumLent.toLocaleString();
       document.getElementById("totalRepaid").textContent = "₹" + sumRepaid.toLocaleString();
       document.getElementById("totalProfit").textContent = "₹" + sumProfit.toLocaleString();
@@ -2143,123 +1009,66 @@
 
     function renderProfitDetailsPage() {
       const tbody = document.getElementById("smallProfitBody");
+      if (!tbody) return;
       const search = document.getElementById("spSearchInput").value.toLowerCase();
       const bFilter = document.getElementById("spBorrowerFilter").value;
       const sFilter = document.getElementById("spStatusFilter").value;
       tbody.innerHTML = "";
-
       smallProfits.forEach((sp, idx) => {
         if (!sp.borrower.toLowerCase().includes(search) && !sp.description.toLowerCase().includes(search)) return;
         if (bFilter !== "ALL" && sp.borrower !== bFilter) return;
         if (sFilter === "RECEIVED" && !sp.isReceived) return;
         if (sFilter === "PENDING" && sp.isReceived) return;
-
         const isFrozen = sp.isFrozen === true;
         const canDelete = isAdmin && !isFrozen;
-
         const tr = document.createElement("tr");
         if (isFrozen) tr.classList.add("row-frozen");
-
-        tr.innerHTML = `
-          <td>${idx + 1}</td>
-          <td>${sp.date}</td>
-          <td><strong>${sp.borrower}</strong></td>
-          <td><span class="badge badge-lender">${sp.lender}</span></td>
-          <td style="color: var(--primary); font-weight: 600;">₹${sp.amount.toLocaleString()}</td>
-          <td>${sp.description}</td>
-          <td><span class="badge ${sp.isReceived ? 'badge-received' : 'badge-pending-profit'}">${sp.isReceived ? 'Received' : 'Pending'}</span></td>
-          <td>${sp.method}</td>
-          <td>${sp.proof ? `<img src="${sp.proof}" class="proof-thumb" onclick="openImageModal('${sp.proof}')" />` : `-`}</td>
-          <td><span class="badge ${isFrozen ? 'badge-frozen' : 'badge-active'}">${isFrozen ? 'Frozen' : 'Unfrozen'}</span></td>
-          <td class="actions-cell">
-            <button class="btn-warning btn-sm" onclick="toggleFreeze('SMALL_PROFIT', ${sp.id})" ${!isAdmin ? 'disabled' : ''}>${isFrozen ? 'Unfreeze' : 'Freeze'}</button>
-            <button class="btn-danger btn-sm" onclick="promptDelete(${sp.id}, 'SMALL_PROFIT')" ${!canDelete ? 'disabled' : ''} title="${isFrozen ? 'Unfreeze first to delete' : 'Delete entry'}">Delete</button>
-          </td>
-        `;
+        tr.innerHTML = `<td>${idx + 1}</td><td>${sp.date}</td><td><strong>${sp.borrower}</strong></td><td><span class="badge badge-lender">${sp.lender}</span></td><td style="color: var(--primary); font-weight: 600;">₹${sp.amount.toLocaleString()}</td><td>${sp.description}</td><td><span class="badge ${sp.isReceived ? 'badge-received' : 'badge-pending-profit'}">${sp.isReceived ? 'Received' : 'Pending'}</span></td><td>${sp.method}</td><td>${sp.proof ? `<img src="${sp.proof}" class="proof-thumb" onclick="openImageModal('${sp.proof}')" />` : `-`}</td><td><span class="badge ${isFrozen ? 'badge-frozen' : 'badge-active'}">${isFrozen ? 'Frozen' : 'Unfrozen'}</span></td><td class="actions-cell"><button class="btn-warning btn-sm" onclick="toggleFreeze('SMALL_PROFIT', ${sp.id})" ${!isAdmin ? 'disabled' : ''}>${isFrozen ? 'Unfreeze' : 'Freeze'}</button><button class="btn-danger btn-sm" onclick="promptDelete(${sp.id}, 'SMALL_PROFIT')" ${!canDelete ? 'disabled' : ''}>Delete</button></td>`;
         tbody.appendChild(tr);
       });
     }
 
     function renderInternalTable() {
       const tbody = document.getElementById("internalBody");
+      if (!tbody) return;
       tbody.innerHTML = "";
       internalRecords.forEach((rec, idx) => {
         const totalDue = rec.principal + rec.profit;
         const balance = Math.max(0, totalDue - rec.repaid);
         const isFrozen = rec.isFrozen === true;
         const canDelete = isAdmin && !isFrozen;
-
         const tr = document.createElement("tr");
         if (isFrozen) tr.classList.add("row-frozen");
-
-        tr.innerHTML = `
-          <td>${idx + 1}</td>
-          <td><span class="badge badge-lender">${rec.lenderFrom}</span></td>
-          <td><span class="badge badge-internal">${rec.lenderTo}</span></td>
-          <td>${rec.dateGiven}</td>
-          <td><span class="badge badge-pay">${rec.method}</span></td>
-          <td>${rec.proof ? `<img src="${rec.proof}" class="proof-thumb" onclick="openImageModal('${rec.proof}')" />` : `-`}</td>
-          <td>₹${rec.principal.toLocaleString()}</td>
-          <td>₹${rec.profit.toLocaleString()}</td>
-          <td>₹${totalDue.toLocaleString()}</td>
-          <td style="color: var(--success);">₹${rec.repaid.toLocaleString()}</td>
-          <td style="color: ${balance > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight: bold;">₹${balance.toLocaleString()}</td>
-          <td><span class="badge ${isFrozen ? 'badge-frozen' : (balance <= 0 ? 'badge-cleared' : 'badge-active')}">${isFrozen ? 'Frozen' : (balance <= 0 ? 'Cleared' : 'Active')}</span></td>
-          <td class="actions-cell">
-            <button class="btn-success btn-sm" onclick="openInternalModal(${rec.id})" ${!isAdmin ? 'disabled' : ''}>+ Return</button>
-            <button class="btn-warning btn-sm" onclick="toggleFreeze('INTERNAL', ${rec.id})" ${!isAdmin ? 'disabled' : ''}>${isFrozen ? 'Unfreeze' : 'Freeze'}</button>
-            <button class="btn-danger btn-sm" onclick="promptDelete(${rec.id}, 'INTERNAL')" ${!canDelete ? 'disabled' : ''} title="${isFrozen ? 'Unfreeze first to delete' : 'Delete entry'}">Delete</button>
-          </td>
-        `;
+        tr.innerHTML = `<td>${idx + 1}</td><td><span class="badge badge-lender">${rec.lenderFrom}</span></td><td><span class="badge badge-internal">${rec.lenderTo}</span></td><td>${rec.dateGiven}</td><td><span class="badge badge-pay">${rec.method}</span></td><td>${rec.proof ? `<img src="${rec.proof}" class="proof-thumb" onclick="openImageModal('${rec.proof}')" />` : `-`}</td><td>₹${rec.principal.toLocaleString()}</td><td>₹${rec.profit.toLocaleString()}</td><td>₹${totalDue.toLocaleString()}</td><td style="color: var(--success);">₹${rec.repaid.toLocaleString()}</td><td style="color: ${balance > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight: bold;">₹${balance.toLocaleString()}</td><td><span class="badge ${isFrozen ? 'badge-frozen' : (balance <= 0 ? 'badge-cleared' : 'badge-active')}">${isFrozen ? 'Frozen' : (balance <= 0 ? 'Cleared' : 'Active')}</span></td><td class="actions-cell"><button class="btn-success btn-sm" onclick="openInternalModal(${rec.id})" ${!isAdmin ? 'disabled' : ''}>+ Return</button><button class="btn-warning btn-sm" onclick="toggleFreeze('INTERNAL', ${rec.id})" ${!isAdmin ? 'disabled' : ''}>${isFrozen ? 'Unfreeze' : 'Freeze'}</button><button class="btn-danger btn-sm" onclick="promptDelete(${rec.id}, 'INTERNAL')" ${!canDelete ? 'disabled' : ''}>Delete</button></td>`;
         tbody.appendChild(tr);
       });
     }
 
     function renderBorrowersPage() {
       const tbody = document.getElementById("borrowersBody");
+      if (!tbody) return;
       const search = document.getElementById("borrowerSearchInput").value.toLowerCase();
       tbody.innerHTML = "";
-
       borrowers.forEach((b, idx) => {
         if (!b.name.toLowerCase().includes(search) && !(b.pan || "").toLowerCase().includes(search) && !(b.phone || "").toLowerCase().includes(search) && !(b.address || "").toLowerCase().includes(search)) return;
-
         const bLoans = records.filter(r => r.name === b.name);
         const totalBorrowed = bLoans.reduce((s, r) => s + r.principal, 0);
         const totalRepaid = bLoans.reduce((s, r) => s + r.repaid, 0);
         const totalProfit = bLoans.reduce((s, r) => s + r.profit + getLoanSmallProfitsTotal(r.id), 0);
         const pendingBalance = Math.max(0, totalBorrowed + totalProfit - totalRepaid);
         const activeCount = bLoans.filter(r => (r.principal + r.profit + getLoanSmallProfitsTotal(r.id) - r.repaid) > 0).length;
-
         const isFrozen = b.isFrozen === true;
         const canDelete = isAdmin && !isFrozen;
-
         const tr = document.createElement("tr");
         if (isFrozen) tr.classList.add("row-frozen");
-
-        tr.innerHTML = `
-          <td>${idx + 1}</td>
-          <td><strong>${b.name}</strong>${b.linkedUsername ? `<br><small style="color: var(--primary);">👤 ${b.linkedUsername}</small>` : ''}</td>
-          <td>${b.pan ? `<span class="pan-code">${b.pan}</span>` : "-"}</td>
-          <td>${b.phone || "-"}</td>
-          <td>${b.address || "-"}</td>
-          <td>${activeCount}</td>
-          <td>₹${totalBorrowed.toLocaleString()}</td>
-          <td style="color: var(--success);">₹${totalRepaid.toLocaleString()}</td>
-          <td style="color: var(--primary);">₹${totalProfit.toLocaleString()}</td>
-          <td style="color: ${pendingBalance > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight: bold;">₹${pendingBalance.toLocaleString()}</td>
-          <td><span class="badge ${isFrozen ? 'badge-frozen' : 'badge-active'}">${isFrozen ? 'Frozen' : 'Unfrozen'}</span></td>
-          <td class="actions-cell">
-            <button class="btn-primary btn-sm" onclick="openEditBorrowerModal(${b.id})" ${!isAdmin ? 'disabled' : ''}>Edit</button>
-            <button class="btn-warning btn-sm" onclick="toggleFreeze('BORROWER', ${b.id})" ${!isAdmin ? 'disabled' : ''}>${isFrozen ? 'Unfreeze' : 'Freeze'}</button>
-            <button class="btn-danger btn-sm" onclick="promptDelete(${b.id}, 'BORROWER')" ${!canDelete ? 'disabled' : ''} title="${isFrozen ? 'Unfreeze first to delete' : 'Delete borrower'}">Delete</button>
-          </td>
-        `;
+        tr.innerHTML = `<td>${idx + 1}</td><td><strong>${b.name}</strong>${b.linkedUsername ? `<br><small style="color: var(--primary);">👤 ${b.linkedUsername}</small>` : ''}</td><td>${b.pan ? `<span class="pan-code">${b.pan}</span>` : "-"}</td><td>${b.phone || "-"}</td><td>${b.address || "-"}</td><td>${activeCount}</td><td>₹${totalBorrowed.toLocaleString()}</td><td style="color: var(--success);">₹${totalRepaid.toLocaleString()}</td><td style="color: var(--primary);">₹${totalProfit.toLocaleString()}</td><td style="color: ${pendingBalance > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight: bold;">₹${pendingBalance.toLocaleString()}</td><td><span class="badge ${isFrozen ? 'badge-frozen' : 'badge-active'}">${isFrozen ? 'Frozen' : 'Unfrozen'}</span></td><td class="actions-cell"><button class="btn-primary btn-sm" onclick="openEditBorrowerModal(${b.id})" ${!isAdmin ? 'disabled' : ''}>Edit</button><button class="btn-warning btn-sm" onclick="toggleFreeze('BORROWER', ${b.id})" ${!isAdmin ? 'disabled' : ''}>${isFrozen ? 'Unfreeze' : 'Freeze'}</button><button class="btn-danger btn-sm" onclick="promptDelete(${b.id}, 'BORROWER')" ${!canDelete ? 'disabled' : ''}>Delete</button></td>`;
         tbody.appendChild(tr);
       });
     }
 
     function renderLendersPage() {
       const tbody = document.getElementById("lendersBody");
+      if (!tbody) return;
       tbody.innerHTML = "";
       lenders.forEach((l, idx) => {
         const lLoans = records.filter(r => r.lender === l.name);
@@ -2268,165 +1077,71 @@
         const totalProfit = lLoans.reduce((s, r) => s + r.profit + getLoanSmallProfitsTotal(r.id), 0);
         const pendingBalance = Math.max(0, totalLent + totalProfit - totalRepaid);
         const activeCount = lLoans.filter(r => (r.principal + r.profit + getLoanSmallProfitsTotal(r.id) - r.repaid) > 0).length;
-
         const isFrozen = l.isFrozen === true;
         const canDelete = isAdmin && !isFrozen;
-
         const tr = document.createElement("tr");
         if (isFrozen) tr.classList.add("row-frozen");
-
-        tr.innerHTML = `
-          <td>${idx + 1}</td>
-          <td><strong>${l.name}</strong></td>
-          <td>${l.phone || "-"}</td>
-          <td>${activeCount}</td>
-          <td>₹${totalLent.toLocaleString()}</td>
-          <td style="color: var(--primary);">₹${totalProfit.toLocaleString()}</td>
-          <td style="color: var(--success);">₹${totalRepaid.toLocaleString()}</td>
-          <td style="color: ${pendingBalance > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight: bold;">₹${pendingBalance.toLocaleString()}</td>
-          <td><span class="badge ${isFrozen ? 'badge-frozen' : 'badge-active'}">${isFrozen ? 'Frozen' : 'Unfrozen'}</span></td>
-          <td class="actions-cell">
-            <button class="btn-warning btn-sm" onclick="toggleFreeze('LENDER', ${l.id})" ${!isAdmin ? 'disabled' : ''}>${isFrozen ? 'Unfreeze' : 'Freeze'}</button>
-            <button class="btn-danger btn-sm" onclick="promptDelete(${l.id}, 'LENDER')" ${!canDelete ? 'disabled' : ''} title="${isFrozen ? 'Unfreeze first to delete' : 'Delete lender'}">Delete</button>
-          </td>
-        `;
+        tr.innerHTML = `<td>${idx + 1}</td><td><strong>${l.name}</strong></td><td>${l.phone || "-"}</td><td>${activeCount}</td><td>₹${totalLent.toLocaleString()}</td><td style="color: var(--primary);">₹${totalProfit.toLocaleString()}</td><td style="color: var(--success);">₹${totalRepaid.toLocaleString()}</td><td style="color: ${pendingBalance > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight: bold;">₹${pendingBalance.toLocaleString()}</td><td><span class="badge ${isFrozen ? 'badge-frozen' : 'badge-active'}">${isFrozen ? 'Frozen' : 'Unfrozen'}</span></td><td class="actions-cell"><button class="btn-warning btn-sm" onclick="toggleFreeze('LENDER', ${l.id})" ${!isAdmin ? 'disabled' : ''}>${isFrozen ? 'Unfreeze' : 'Freeze'}</button><button class="btn-danger btn-sm" onclick="promptDelete(${l.id}, 'LENDER')" ${!canDelete ? 'disabled' : ''}>Delete</button></td>`;
         tbody.appendChild(tr);
       });
     }
 
     function renderUsersPage() {
       const tbody = document.getElementById("usersBody");
+      if (!tbody) return;
       tbody.innerHTML = "";
       users.forEach((u, idx) => {
         const isFrozen = u.isFrozen === true;
         const canDelete = isAdmin && !isFrozen && u.username !== "admin";
-
         const tr = document.createElement("tr");
         if (isFrozen) tr.classList.add("row-frozen");
-
-        tr.innerHTML = `
-          <td>${idx + 1}</td>
-          <td><strong>${u.username}</strong></td>
-          <td><span class="badge ${u.role === 'ADMIN' ? 'badge-cleared' : 'badge-pay'}">${u.role}</span></td>
-          <td><span class="badge ${isFrozen ? 'badge-frozen' : 'badge-active'}">${isFrozen ? 'Frozen' : 'Unfrozen'}</span></td>
-          <td class="actions-cell">
-            <button class="btn-primary btn-sm" onclick="resetUserPassword(${u.id}, '${u.username}')" ${!isAdmin ? 'disabled' : ''}>Reset Password</button>
-            <button class="btn-warning btn-sm" onclick="toggleFreeze('USER', ${u.id})" ${!isAdmin ? 'disabled' : ''}>${isFrozen ? 'Unfreeze' : 'Freeze'}</button>
-            <button class="btn-danger btn-sm" onclick="promptDelete(${u.id}, 'USER')" ${!canDelete ? 'disabled' : ''} title="${u.username === 'admin' ? 'Cannot delete default admin' : (isFrozen ? 'Unfreeze first' : 'Delete user')}">Delete</button>
-          </td>
-        `;
+        tr.innerHTML = `<td>${idx + 1}</td><td><strong>${u.username}</strong></td><td><span class="badge ${u.role === 'ADMIN' ? 'badge-cleared' : 'badge-pay'}">${u.role}</span></td><td><span class="badge ${isFrozen ? 'badge-frozen' : 'badge-active'}">${isFrozen ? 'Frozen' : 'Unfrozen'}</span></td><td class="actions-cell"><button class="btn-primary btn-sm" onclick="resetUserPassword(${u.id}, '${u.username}')" ${!isAdmin ? 'disabled' : ''}>Reset Password</button><button class="btn-warning btn-sm" onclick="toggleFreeze('USER', ${u.id})" ${!isAdmin ? 'disabled' : ''}>${isFrozen ? 'Unfreeze' : 'Freeze'}</button><button class="btn-danger btn-sm" onclick="promptDelete(${u.id}, 'USER')" ${!canDelete ? 'disabled' : ''} title="${u.username === 'admin' ? 'Cannot delete default admin' : (isFrozen ? 'Unfreeze first' : 'Delete user')}">Delete</button></td>`;
         tbody.appendChild(tr);
       });
     }
 
     function renderLogsPage() {
       const tbody = document.getElementById("logsBody");
+      if (!tbody) return;
       const search = document.getElementById("logSearchInput").value.toLowerCase();
       const typeFilter = document.getElementById("logTypeFilter").value;
       tbody.innerHTML = "";
-
       transactionLogs.forEach((l, idx) => {
         if (typeFilter !== "ALL" && l.type !== typeFilter) return;
         if (!l.lender.toLowerCase().includes(search) && !l.borrower.toLowerCase().includes(search) && !(l.notes || "").toLowerCase().includes(search)) return;
-
         const statusBadge = l.type === "REPAYMENT_REQUEST"
           ? `<span class="badge ${l.status === 'APPROVED' ? 'badge-cleared' : l.status === 'REJECTED' ? 'badge-deleted' : 'badge-pending-profit'}">${l.status}</span>`
           : `<span class="badge ${l.type === 'OUTFLOW' ? 'badge-outflow' : 'badge-inflow'}">${l.type}</span>`;
-
-        tbody.innerHTML += `
-          <tr>
-            <td>${idx + 1}</td>
-            <td>${l.timestamp}</td>
-            <td>${statusBadge}</td>
-            <td>${l.lender}</td>
-            <td>${l.borrower}</td>
-            <td>${l.category}</td>
-            <td><span class="badge badge-pay">${l.method}</span></td>
-            <td>${l.proof ? `<img src="${l.proof}" class="proof-thumb" onclick="openImageModal('${l.proof}')" />` : `-`}</td>
-            <td>₹${(l.principal || 0).toLocaleString()}</td>
-            <td>₹${(l.profit || 0).toLocaleString()}</td>
-            <td><strong>₹${(l.total || 0).toLocaleString()}</strong></td>
-            <td>${l.notes || "-"}</td>
-          </tr>
-        `;
+        tbody.innerHTML += `<tr><td>${idx + 1}</td><td>${l.timestamp}</td><td>${statusBadge}</td><td>${l.lender}</td><td>${l.borrower}</td><td>${l.category}</td><td><span class="badge badge-pay">${l.method}</span></td><td>${l.proof ? `<img src="${l.proof}" class="proof-thumb" onclick="openImageModal('${l.proof}')" />` : `-`}</td><td>₹${(l.principal || 0).toLocaleString()}</td><td>₹${(l.profit || 0).toLocaleString()}</td><td><strong>₹${(l.total || 0).toLocaleString()}</strong></td><td>${l.notes || "-"}</td></tr>`;
       });
     }
 
     function renderDeletedLogsPage() {
       const tbody = document.getElementById("deletedLogsBody");
+      if (!tbody) return;
       const search = document.getElementById("deletedSearchInput").value.toLowerCase();
       tbody.innerHTML = "";
-
-      if (deletedLogs.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color: var(--muted); padding: 20px;">No deleted entries logged yet.</td></tr>`;
-        return;
-      }
-
+      if (deletedLogs.length === 0) { tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color: var(--muted); padding: 20px;">No deleted entries logged yet.</td></tr>`; return; }
       deletedLogs.forEach((l, idx) => {
-        if (
-          !(l.lender || "").toLowerCase().includes(search) &&
-          !(l.borrower || "").toLowerCase().includes(search) &&
-          !(l.recordType || "").toLowerCase().includes(search) &&
-          !(l.reason || "").toLowerCase().includes(search)
-        ) return;
-
-        tbody.innerHTML += `
-          <tr>
-            <td>${idx + 1}</td>
-            <td>${l.timestamp}</td>
-            <td><span class="badge badge-deleted">${l.recordType}</span></td>
-            <td>${l.lender || "-"}</td>
-            <td><strong>${l.borrower || "-"}</strong></td>
-            <td>₹${(l.principal || 0).toLocaleString()}</td>
-            <td>₹${(l.profit || 0).toLocaleString()}</td>
-            <td>${l.originalDate || "-"}</td>
-            <td style="color: var(--danger); font-weight: 500;">${l.reason}</td>
-          </tr>
-        `;
+        if (!(l.lender || "").toLowerCase().includes(search) && !(l.borrower || "").toLowerCase().includes(search) && !(l.recordType || "").toLowerCase().includes(search) && !(l.reason || "").toLowerCase().includes(search)) return;
+        tbody.innerHTML += `<tr><td>${idx + 1}</td><td>${l.timestamp}</td><td><span class="badge badge-deleted">${l.recordType}</span></td><td>${l.lender || "-"}</td><td><strong>${l.borrower || "-"}</strong></td><td>₹${(l.principal || 0).toLocaleString()}</td><td>₹${(l.profit || 0).toLocaleString()}</td><td>${l.originalDate || "-"}</td><td style="color: var(--danger); font-weight: 500;">${l.reason}</td></tr>`;
       });
     }
 
-    // ==================== REPAYMENT APPROVALS (ADMIN) ====================
     function renderRepaymentApprovalsPage() {
       const tbody = document.getElementById("repaymentApprovalsBody");
       if (!tbody) return;
       tbody.innerHTML = "";
-
       const requests = transactionLogs.filter(t => t.type === "REPAYMENT_REQUEST");
-
-      if (requests.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; color: var(--muted); padding: 24px;">No repayment requests yet. Borrower users will appear here once they submit repayments.</td></tr>`;
-        return;
-      }
-
+      if (requests.length === 0) { tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; color: var(--muted); padding: 24px;">No repayment requests yet. Borrower users will appear here once they submit repayments.</td></tr>`; return; }
       const sorted = [...requests].sort((a, b) => (b.submittedAt || "").localeCompare(a.submittedAt || ""));
-
       sorted.forEach((t, idx) => {
         const proofHtml = t.proof ? `<img src="${t.proof}" class="proof-thumb" onclick="openImageModal('${t.proof}')" />` : "-";
         const statusClass = t.status === "APPROVED" ? "badge-cleared" : t.status === "REJECTED" ? "badge-deleted" : "badge-pending-profit";
         const submitted = t.submittedAt ? new Date(t.submittedAt).toLocaleString("en-IN") : "-";
-
         const tr = document.createElement("tr");
         if (t.status === "PENDING") tr.classList.add("row-frozen");
-
-        tr.innerHTML = `
-          <td>${idx + 1}</td>
-          <td>${submitted}<br><small style="color: var(--muted);">by ${t.submittedBy || "-"}</small></td>
-          <td><strong>${t.borrower}</strong></td>
-          <td><span class="badge badge-lender">${t.lender}</span></td>
-          <td style="font-weight: 600;">₹${(t.total || 0).toLocaleString()}</td>
-          <td>${t.timestamp}</td>
-          <td><span class="badge badge-pay">${t.method}</span></td>
-          <td>${proofHtml}</td>
-          <td style="max-width: 220px; white-space: normal;">${t.notes || "-"}</td>
-          <td><span class="badge ${statusClass}">${t.status}</span></td>
-          <td class="actions-cell">
-            ${t.status === "PENDING" ? `
-              <button class="btn-success btn-sm" onclick="approveRepayment(${t.id})">✓ Approve</button>
-              <button class="btn-danger btn-sm" onclick="rejectRepayment(${t.id})">✗ Reject</button>
-            ` : `<span style="color: var(--muted); font-size: 0.8rem;">${t.status === "APPROVED" ? "Approved" : "Rejected"}</span>`}
-          </td>
-        `;
+        tr.innerHTML = `<td>${idx + 1}</td><td>${submitted}<br><small style="color: var(--muted);">by ${t.submittedBy || "-"}</small></td><td><strong>${t.borrower}</strong></td><td><span class="badge badge-lender">${t.lender}</span></td><td style="font-weight: 600;">₹${(t.total || 0).toLocaleString()}</td><td>${t.timestamp}</td><td><span class="badge badge-pay">${t.method}</span></td><td>${proofHtml}</td><td style="max-width: 220px; white-space: normal;">${t.notes || "-"}</td><td><span class="badge ${statusClass}">${t.status}</span></td><td class="actions-cell">${t.status === "PENDING" ? `<button class="btn-success btn-sm" onclick="approveRepayment(${t.id})">✓ Approve</button><button class="btn-danger btn-sm" onclick="rejectRepayment(${t.id})">✗ Reject</button>` : `<span style="color: var(--muted); font-size: 0.8rem;">${t.status === "APPROVED" ? "Approved" : "Rejected"}</span>`}</td>`;
         tbody.appendChild(tr);
       });
     }
@@ -2440,29 +1155,11 @@
       const amt = Number(t.total || 0);
       if (!amt || amt <= 0) return alert("Invalid amount in request.");
       if (!confirm(`Approve ₹${amt.toLocaleString()} repayment from ${t.borrower}?\n\nThis will reduce the loan balance and log an INFLOW.`)) return;
-
       loan.repaid += amt;
       t.status = "APPROVED";
       t.approvedAt = new Date().toISOString();
       t.approvedBy = currentUser.username;
-
-      transactionLogs.unshift({
-        id: Date.now(),
-        loanId: t.loanId,
-        timestamp: t.timestamp,
-        type: "INFLOW",
-        lender: t.lender,
-        borrower: t.borrower,
-        category: "Repayment (Approved)",
-        method: t.method,
-        principal: amt,
-        profit: 0,
-        total: amt,
-        notes: `Approved repayment #${t.id}. ${t.notes || ""}`.trim(),
-        proof: t.proof,
-        assignedUserId: t.assignedUserId || null
-      });
-
+      transactionLogs.unshift({ id: Date.now(), loanId: t.loanId, timestamp: t.timestamp, type: "INFLOW", lender: t.lender, borrower: t.borrower, category: "Repayment (Approved)", method: t.method, principal: amt, profit: 0, total: amt, notes: `Approved repayment #${t.id}. ${t.notes || ""}`.trim(), proof: t.proof, assignedUserId: t.assignedUserId || null });
       saveData();
       renderRepaymentApprovalsPage();
       renderTable();
@@ -2476,18 +1173,15 @@
       const reason = prompt("Reason for rejection (will be shown to the borrower):");
       if (reason === null) return;
       if (!reason.trim()) return alert("Reason is required.");
-
       t.status = "REJECTED";
       t.rejectionReason = reason.trim();
       t.rejectedAt = new Date().toISOString();
       t.rejectedBy = currentUser.username;
-
       saveData();
       renderRepaymentApprovalsPage();
       alert("Repayment rejected.");
     }
 
-    // ==================== BORROWER REPAYMENT SUBMISSION ====================
     function openRepayModal(loanId) {
       const rec = records.find(r => r.id === loanId);
       if (!rec) return alert("Loan not found.");
@@ -2510,28 +1204,15 @@
       const method = document.getElementById("repayMethod").value;
       const notes = document.getElementById("repayNotes").value.trim();
       const file = document.getElementById("repayProof").files[0];
-
       if (!loanId) return alert("Invalid loan.");
       if (amount <= 0) return alert("Enter a valid amount greater than 0.");
       if (!date) return alert("Select payment date.");
       if (!time) return alert("Select payment time.");
       if (!file) return alert("Please upload payment proof (screenshot).");
-
       const reader = new FileReader();
       reader.onload = async (ev) => {
         try {
-          await api('/api/repayment-request', {
-            method: 'POST',
-            body: JSON.stringify({
-              loanId,
-              amount,
-              date,
-              time,
-              method,
-              notes,
-              proof: ev.target.result
-            })
-          });
+          await api('/api/repayment-request', { method: 'POST', body: JSON.stringify({ loanId, amount, date, time, method, notes, proof: ev.target.result }) });
           alert("✓ Repayment submitted for admin approval.\n\nThe balance will update once approved.");
           closeRepayModal();
           await loadAppData();
@@ -2542,7 +1223,6 @@
       reader.readAsDataURL(file);
     }
 
-    // ==================== RESET USER PASSWORD (ADMIN) ====================
     async function resetUserPassword(userId, username) {
       if (!isAdmin) return;
       const newPassword = prompt(`Enter new password for user "${username}" (min 8 characters):`);
@@ -2553,12 +1233,9 @@
         alert(`Password updated for "${username}".`);
         users = await api('/api/users');
         renderUsersPage();
-      } catch (err) {
-        alert("Failed to reset password: " + err.message);
-      }
+      } catch (err) { alert("Failed to reset password: " + err.message); }
     }
 
-    // ==================== UNIFIED FREEZE / UNFREEZE HANDLER ====================
     async function toggleFreeze(type, id) {
       if (!isAdmin) return alert("Admin authentication required to freeze or unfreeze entries.");
       let target = null;
@@ -2568,7 +1245,6 @@
       else if (type === "BORROWER") target = borrowers.find(b => b.id === id);
       else if (type === "LENDER") target = lenders.find(l => l.id === id);
       else if (type === "USER") target = users.find(u => u.id === id);
-
       if (target) {
         target.isFrozen = !target.isFrozen;
         if(type==='USER') { try { await api(`/api/users/${id}`,{method:'PATCH',body:JSON.stringify({isFrozen:target.isFrozen})}); users=await api('/api/users'); populateAssignmentDropdowns(); renderUsersPage(); } catch(e){alert(e.message);} }
@@ -2576,10 +1252,8 @@
       }
     }
 
-    // ==================== DELETION & CASCADE AUDIT LOGGING ====================
     function promptDelete(id, type) {
       if (!isAdmin) return alert("Admin authentication required to delete entries.");
-
       let item = null;
       if (type === "EXTERNAL") item = records.find(r => r.id === id);
       else if (type === "SMALL_PROFIT") item = smallProfits.find(sp => sp.id === id);
@@ -2587,22 +1261,13 @@
       else if (type === "BORROWER") item = borrowers.find(b => b.id === id);
       else if (type === "LENDER") item = lenders.find(l => l.id === id);
       else if (type === "USER") item = users.find(u => u.id === id);
-
       if (!item) return;
-      if (item.isFrozen) {
-        return alert("This entry is currently FROZEN. Please click 'Unfreeze' first before deleting.");
-      }
-
+      if (item.isFrozen) return alert("This entry is currently FROZEN. Please click 'Unfreeze' first before deleting.");
       const noticeEl = document.getElementById("deleteCascadeNotice");
       if (type === "EXTERNAL") {
         const linkedSpCount = smallProfits.filter(sp => sp.loanId == id).length;
-        noticeEl.textContent = linkedSpCount > 0 
-          ? `⚠️ Notice: Deleting this Loan Ledger entry will also automatically delete ${linkedSpCount} linked Small Profit entr${linkedSpCount > 1 ? 'ies' : 'y'} and log all of them in Deleted Entry Logs.`
-          : "";
-      } else {
-        noticeEl.textContent = "";
-      }
-
+        noticeEl.textContent = linkedSpCount > 0 ? `⚠️ Deleting this Loan will also delete ${linkedSpCount} linked Small Profit entries.` : "";
+      } else noticeEl.textContent = "";
       document.getElementById("deleteTargetId").value = id;
       document.getElementById("deleteTargetType").value = type;
       document.getElementById("deleteReasonInput").value = "";
@@ -2610,137 +1275,56 @@
       setTimeout(() => document.getElementById("deleteReasonInput").focus(), 100);
     }
 
-    function closeDeleteReasonModal() {
-      document.getElementById("deleteReasonModal").classList.remove("open");
-    }
+    function closeDeleteReasonModal() { document.getElementById("deleteReasonModal").classList.remove("open"); }
 
     async function confirmDeleteWithReason() {
       if (!isAdmin) return alert("Admin privileges required.");
       const id = Number(document.getElementById("deleteTargetId").value);
       const type = document.getElementById("deleteTargetType").value;
       const reason = document.getElementById("deleteReasonInput").value.trim();
-
       if (!reason) return alert("Please enter a reason for deletion.");
       const delTimestamp = getCurrentTimestamp();
-
       if (type === "EXTERNAL") {
         const rec = records.find(r => r.id === id);
         if (rec) {
-          deletedLogs.unshift({
-            id: Date.now(),
-            timestamp: delTimestamp,
-            recordType: "Loan Ledger Entry",
-            lender: rec.lender,
-            borrower: rec.name,
-            principal: rec.principal,
-            profit: rec.profit + getLoanSmallProfitsTotal(rec.id),
-            originalDate: rec.dateGiven,
-            reason: reason,
-            assignedUserId: rec.assignedUserId || null
-          });
-
+          deletedLogs.unshift({ id: Date.now(), timestamp: delTimestamp, recordType: "Loan Ledger Entry", lender: rec.lender, borrower: rec.name, principal: rec.principal, profit: rec.profit + getLoanSmallProfitsTotal(rec.id), originalDate: rec.dateGiven, reason: reason, assignedUserId: rec.assignedUserId || null });
           const linkedProfits = smallProfits.filter(sp => sp.loanId == id);
-          linkedProfits.forEach((sp, index) => {
-            deletedLogs.unshift({
-              id: Date.now() + index + 1,
-              timestamp: delTimestamp,
-              recordType: "Small Profit (Auto-Deleted with Loan)",
-              lender: sp.lender,
-              borrower: sp.borrower,
-              principal: 0,
-              profit: sp.amount,
-              originalDate: sp.date,
-              reason: `Auto-deleted because parent loan (₹${rec.principal.toLocaleString()}) was deleted. Admin Reason: ${reason}`,
-              assignedUserId: sp.assignedUserId || rec.assignedUserId || null
-            });
-          });
-
+          linkedProfits.forEach((sp, index) => { deletedLogs.unshift({ id: Date.now() + index + 1, timestamp: delTimestamp, recordType: "Small Profit (Auto-Deleted)", lender: sp.lender, borrower: sp.borrower, principal: 0, profit: sp.amount, originalDate: sp.date, reason: `Auto-deleted with parent loan. Reason: ${reason}` }); });
           smallProfits = smallProfits.filter(sp => sp.loanId != id);
           records = records.filter(r => r.id !== id);
         }
       } else if (type === "SMALL_PROFIT") {
         const sp = smallProfits.find(s => s.id === id);
         if (sp) {
-          deletedLogs.unshift({
-            id: Date.now(),
-            timestamp: delTimestamp,
-            recordType: "Small Profit Entry",
-            lender: sp.lender,
-            borrower: sp.borrower,
-            principal: 0,
-            profit: sp.amount,
-            originalDate: sp.date,
-            reason: reason
-          });
+          deletedLogs.unshift({ id: Date.now(), timestamp: delTimestamp, recordType: "Small Profit Entry", lender: sp.lender, borrower: sp.borrower, principal: 0, profit: sp.amount, originalDate: sp.date, reason: reason });
           smallProfits = smallProfits.filter(s => s.id !== id);
         }
       } else if (type === "INTERNAL") {
         const ir = internalRecords.find(i => i.id === id);
         if (ir) {
-          deletedLogs.unshift({
-            id: Date.now(),
-            timestamp: delTimestamp,
-            recordType: "Inter-Lender Loan",
-            lender: ir.lenderFrom,
-            borrower: ir.lenderTo,
-            principal: ir.principal,
-            profit: ir.profit,
-            originalDate: ir.dateGiven,
-            reason: reason
-          });
+          deletedLogs.unshift({ id: Date.now(), timestamp: delTimestamp, recordType: "Inter-Lender Loan", lender: ir.lenderFrom, borrower: ir.lenderTo, principal: ir.principal, profit: ir.profit, originalDate: ir.dateGiven, reason: reason });
           internalRecords = internalRecords.filter(i => i.id !== id);
         }
       } else if (type === "BORROWER") {
         const b = borrowers.find(item => item.id === id);
         if (b) {
-          deletedLogs.unshift({
-            id: Date.now(),
-            timestamp: delTimestamp,
-            recordType: "Borrower Profile",
-            lender: "-",
-            borrower: b.name,
-            principal: 0,
-            profit: 0,
-            originalDate: "-",
-            reason: reason
-          });
+          deletedLogs.unshift({ id: Date.now(), timestamp: delTimestamp, recordType: "Borrower Profile", lender: "-", borrower: b.name, principal: 0, profit: 0, originalDate: "-", reason: reason });
           borrowers = borrowers.filter(item => item.id !== id);
         }
       } else if (type === "LENDER") {
         const l = lenders.find(item => item.id === id);
         if (l) {
-          deletedLogs.unshift({
-            id: Date.now(),
-            timestamp: delTimestamp,
-            recordType: "Lender Profile",
-            lender: l.name,
-            borrower: "-",
-            principal: 0,
-            profit: 0,
-            originalDate: "-",
-            reason: reason
-          });
+          deletedLogs.unshift({ id: Date.now(), timestamp: delTimestamp, recordType: "Lender Profile", lender: l.name, borrower: "-", principal: 0, profit: 0, originalDate: "-", reason: reason });
           lenders = lenders.filter(item => item.id !== id);
         }
       } else if (type === "USER") {
         const u = users.find(item => item.id === id);
         if (u) {
           try { await api(`/api/users/${id}`,{method:'DELETE'}); } catch(e){ return alert(e.message); }
-          deletedLogs.unshift({
-            id: Date.now(),
-            timestamp: delTimestamp,
-            recordType: "User Account",
-            lender: "-",
-            borrower: u.username,
-            principal: 0,
-            profit: 0,
-            originalDate: "-",
-            reason: reason
-          });
+          deletedLogs.unshift({ id: Date.now(), timestamp: delTimestamp, recordType: "User Account", lender: "-", borrower: u.username, principal: 0, profit: 0, originalDate: "-", reason: reason });
           users = users.filter(item => item.id !== id);
         }
       }
-
       if(type==='USER') { try { await api('/api/data',{method:'PUT',body:JSON.stringify({records,smallProfits,internalRecords,lenders,borrowers,transactionLogs,deletedLogs})}); } catch(e){alert(e.message);} users=await api('/api/users'); populateAssignmentDropdowns(); renderUsersPage(); }
       else saveData();
       closeDeleteReasonModal();
@@ -2766,45 +1350,21 @@
       const method = document.getElementById("editPaymentMethod").value;
       const notes = document.getElementById("editNotes").value.trim();
       const file = document.getElementById("editPaymentProof").files[0];
-
       const rec = records.find(r => r.id === id);
       if (!rec) return;
-
       const finishUpdate = (proofUrl) => {
         rec.lender = document.getElementById("editLenderSelect").value || rec.lender;
         rec.name = document.getElementById("editBorrowerSelect").value || rec.name;
         rec.repaid += rep;
         rec.profit += prof;
-
         if (rep > 0 || prof > 0) {
-          transactionLogs.unshift({
-            id: Date.now(),
-            loanId: id,
-            timestamp: getCurrentTimestamp(),
-            type: "INFLOW",
-            lender: rec.lender,
-            borrower: rec.name,
-            category: "Loan Return / Profit Inflow",
-            method: method,
-            principal: rep,
-            profit: prof,
-            total: rep + prof,
-            notes: notes || "Repayment / Profit Received",
-            proof: proofUrl,
-            assignedUserId: rec.assignedUserId || null
-          });
+          transactionLogs.unshift({ id: Date.now(), loanId: id, timestamp: getCurrentTimestamp(), type: "INFLOW", lender: rec.lender, borrower: rec.name, category: "Loan Return / Profit Inflow", method: method, principal: rep, profit: prof, total: rep + prof, notes: notes || "Repayment Received", proof: proofUrl, assignedUserId: rec.assignedUserId || null });
         }
         saveData();
         closeModal();
       };
-
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = (ev) => finishUpdate(ev.target.result);
-        reader.readAsDataURL(file);
-      } else {
-        finishUpdate("");
-      }
+      if (file) { const reader = new FileReader(); reader.onload = (ev) => finishUpdate(ev.target.result); reader.readAsDataURL(file); }
+      else finishUpdate("");
     }
 
     function openInternalModal(id) {
@@ -2823,42 +1383,19 @@
       const method = document.getElementById("editInternalMethod").value;
       const notes = document.getElementById("editInternalNotes").value.trim();
       const file = document.getElementById("editInternalProof").files[0];
-
       const rec = internalRecords.find(r => r.id === id);
       if (!rec) return;
-
       const finishInternalUpdate = (proofUrl) => {
         rec.repaid += rep;
         rec.profit += prof;
         if (rep > 0 || prof > 0) {
-          transactionLogs.unshift({
-            id: Date.now(),
-            loanId: id,
-            timestamp: getCurrentTimestamp(),
-            type: "INFLOW",
-            lender: rec.lenderFrom,
-            borrower: `[Internal] ${rec.lenderTo}`,
-            category: "Inter-Lender Return",
-            method: method,
-            principal: rep,
-            profit: prof,
-            total: rep + prof,
-            notes: notes || `Return from ${rec.lenderTo}`,
-            proof: proofUrl,
-            assignedUserId: rec.assignedUserId || null
-          });
+          transactionLogs.unshift({ id: Date.now(), loanId: id, timestamp: getCurrentTimestamp(), type: "INFLOW", lender: rec.lenderFrom, borrower: `[Internal] ${rec.lenderTo}`, category: "Inter-Lender Return", method: method, principal: rep, profit: prof, total: rep + prof, notes: notes || `Return from ${rec.lenderTo}`, proof: proofUrl, assignedUserId: rec.assignedUserId || null });
         }
         saveData();
         closeInternalModal();
       };
-
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = (ev) => finishInternalUpdate(ev.target.result);
-        reader.readAsDataURL(file);
-      } else {
-        finishInternalUpdate("");
-      }
+      if (file) { const reader = new FileReader(); reader.onload = (ev) => finishInternalUpdate(ev.target.result); reader.readAsDataURL(file); }
+      else finishInternalUpdate("");
     }
 
     function openEditBorrowerModal(id) {
@@ -2891,10 +1428,7 @@
       }
     }
 
-    function openImageModal(url) {
-      document.getElementById("previewImageLarge").src = url;
-      document.getElementById("imageModal").classList.add("open");
-    }
+    function openImageModal(url) { document.getElementById("previewImageLarge").src = url; document.getElementById("imageModal").classList.add("open"); }
     function closeImageModal() { document.getElementById("imageModal").classList.remove("open"); }
 
     function exportCSV() {
@@ -2922,16 +1456,9 @@
       reader.onload = (ev) => {
         try {
           const imp = JSON.parse(ev.target.result);
-          records = imp.records || [];
-          smallProfits = imp.smallProfits || [];
-          internalRecords = imp.internalRecords || [];
-          lenders = imp.lenders || [];
-          borrowers = imp.borrowers || [];
-          transactionLogs = imp.transactionLogs || [];
-          deletedLogs = imp.deletedLogs || [];
-          users = imp.users || users;
-          currentUser = imp.currentUser || currentUser;
-          isAdmin = currentUser.role === "ADMIN";
+          records = imp.records || []; smallProfits = imp.smallProfits || []; internalRecords = imp.internalRecords || [];
+          lenders = imp.lenders || []; borrowers = imp.borrowers || []; transactionLogs = imp.transactionLogs || []; deletedLogs = imp.deletedLogs || [];
+          users = imp.users || users; currentUser = imp.currentUser || currentUser; isAdmin = currentUser.role === "ADMIN";
           saveData();
           alert("Restored successfully!");
         } catch(err) { alert("Invalid backup file."); }
