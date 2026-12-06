@@ -279,9 +279,10 @@
     <!-- REPORTS -->
     <div id="page-reports" class="page-section">
       <div class="helper-banner">Reports with totals. Select "All Lenders" to view the entire portfolio.</div>
-      <div style="display: flex; gap: 8px; margin-bottom: 14px;">
+      <div style="display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap;">
         <button class="btn-primary" id="repTabLender" onclick="switchReportSubTab('lender')">Lender</button>
         <button class="btn-secondary" id="repTabBorrower" onclick="switchReportSubTab('borrower')">Borrower</button>
+        <button class="btn-secondary" id="repTabInterLender" onclick="switchReportSubTab('inter-lender')">Inter-Lender</button>
         <button class="btn-secondary" id="repTabConsolidated" onclick="switchReportSubTab('consolidated')">Consolidated</button>
       </div>
       <div id="subRepLender" class="sub-report-section">
@@ -313,6 +314,29 @@
             <thead><tr><th>#</th><th>Lender</th><th>Date</th><th>Principal</th><th>Profit</th><th>Total Due</th><th>Repaid</th><th>Balance</th><th>Status</th></tr></thead>
             <tbody id="repBorrowerBody"></tbody>
             <tfoot id="repBorrowerFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+      <div id="subRepInterLender" class="sub-report-section" style="display: none;">
+        <div class="helper-banner">Inter-lender loans between partners — who owes whom, with running balance and repayment status.</div>
+        <div class="summary-grid">
+          <div class="card"><div class="card-title">Total Principal</div><div class="card-value" id="repIntPrincipal">₹0</div></div>
+          <div class="card"><div class="card-title">Profit Target</div><div class="card-value" style="color:var(--primary);" id="repIntProfit">₹0</div></div>
+          <div class="card"><div class="card-title">Total Due</div><div class="card-value" style="color:var(--danger);" id="repIntTotal">₹0</div></div>
+          <div class="card"><div class="card-title">Total Repaid</div><div class="card-value" style="color:var(--success);" id="repIntRepaid">₹0</div></div>
+          <div class="card"><div class="card-title">Balance Outstanding</div><div class="card-value" style="color:var(--danger);" id="repIntBalance">₹0</div></div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Creditor</th><th>Borrower Lender</th><th>Description</th>
+                <th>Date</th><th>Method</th><th>Principal</th><th>Profit</th>
+                <th>Total Due</th><th>Repaid</th><th>Balance</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="repInterLenderBody"></tbody>
+            <tfoot id="repInterLenderFoot"></tfoot>
           </table>
         </div>
       </div>
@@ -671,11 +695,14 @@
     function switchReportSubTab(subTab){
       document.getElementById("subRepLender").style.display=subTab==='lender'?'block':'none';
       document.getElementById("subRepBorrower").style.display=subTab==='borrower'?'block':'none';
+      document.getElementById("subRepInterLender").style.display=subTab==='inter-lender'?'block':'none';
       document.getElementById("subRepConsolidated").style.display=subTab==='consolidated'?'block':'none';
       document.getElementById("repTabLender").className=subTab==='lender'?'btn-primary':'btn-secondary';
       document.getElementById("repTabBorrower").className=subTab==='borrower'?'btn-primary':'btn-secondary';
+      document.getElementById("repTabInterLender").className=subTab==='inter-lender'?'btn-primary':'btn-secondary';
       document.getElementById("repTabConsolidated").className=subTab==='consolidated'?'btn-primary':'btn-secondary';
       if(subTab==='consolidated')renderConsolidatedReport();
+      else if(subTab==='inter-lender')renderInterLenderReport();
     }
 
     function saveData(){
@@ -777,6 +804,34 @@
       document.getElementById("repBorrowerProfit").textContent="₹"+totalProfit.toLocaleString();
       document.getElementById("repBorrowerTotal").textContent="₹"+(totalBorrowed+totalProfit).toLocaleString();
       document.getElementById("repBorrowerRepaid").textContent="₹"+totalRepaid.toLocaleString();
+    }
+
+    function renderInterLenderReport(){
+      const tbody=document.getElementById("repInterLenderBody");
+      const tfoot=document.getElementById("repInterLenderFoot");
+      if(!tbody)return;
+      tbody.innerHTML="";
+      let totalPrincipal=0,totalProfit=0,totalDue=0,totalRepaid=0,totalBalance=0;
+      internalRecords.forEach((rec,idx)=>{
+        const due=rec.principal+rec.profit;
+        const balance=Math.max(0,due-rec.repaid);
+        const isCleared=balance<=0;
+        totalPrincipal+=rec.principal;
+        totalProfit+=rec.profit;
+        totalDue+=due;
+        totalRepaid+=rec.repaid;
+        totalBalance+=balance;
+        tbody.innerHTML+=`<tr><td>${idx+1}</td><td><span class="badge badge-lender">${rec.lenderFrom}</span></td><td><span class="badge badge-internal">${rec.lenderTo}</span></td><td class="wrap-cell">${rec.description||"-"}</td><td>${rec.dateGiven}</td><td><span class="badge badge-pay">${rec.method}</span></td><td>₹${rec.principal.toLocaleString()}</td><td>₹${rec.profit.toLocaleString()}</td><td>₹${due.toLocaleString()}</td><td style="color:var(--success);">₹${rec.repaid.toLocaleString()}</td><td style="color:${balance>0?'var(--danger)':'var(--success)'};font-weight:bold;">₹${balance.toLocaleString()}</td><td><span class="badge ${isCleared?'badge-cleared':'badge-active'}">${isCleared?'Cleared':'Active'}</span></td></tr>`;
+      });
+      if(internalRecords.length===0){
+        tbody.innerHTML=`<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:20px;">No inter-lender loans recorded yet.</td></tr>`;
+      }
+      tfoot.innerHTML=`<tr><td colspan="6" style="text-align:right;">TOTAL</td><td>₹${totalPrincipal.toLocaleString()}</td><td>₹${totalProfit.toLocaleString()}</td><td>₹${totalDue.toLocaleString()}</td><td style="color:var(--success);">₹${totalRepaid.toLocaleString()}</td><td style="color:${totalBalance>0?'var(--danger)':'var(--success)'};">₹${totalBalance.toLocaleString()}</td><td></td></tr>`;
+      document.getElementById("repIntPrincipal").textContent="₹"+totalPrincipal.toLocaleString();
+      document.getElementById("repIntProfit").textContent="₹"+totalProfit.toLocaleString();
+      document.getElementById("repIntTotal").textContent="₹"+totalDue.toLocaleString();
+      document.getElementById("repIntRepaid").textContent="₹"+totalRepaid.toLocaleString();
+      document.getElementById("repIntBalance").textContent="₹"+totalBalance.toLocaleString();
     }
 
     function renderConsolidatedReport(){
