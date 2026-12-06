@@ -92,7 +92,6 @@ app.delete('/api/users/:id',auth,adminOnly,async(req,res)=>{
   if(!q.rowCount) return res.status(404).json({error:'User not found or protected admin account.'}); res.json({ok:true});
 });
 
-// TRANSACTION_USER submits repayment request (pending admin approval)
 app.post('/api/repayment-request', auth, async (req, res) => {
   try {
     if (req.user.role === 'ADMIN') return res.status(400).json({ error: 'Admins use the direct return modal.' });
@@ -112,20 +111,12 @@ app.post('/api/repayment-request', auth, async (req, res) => {
     const newId = Date.now();
     const timestamp = `${date} ${time}:00`;
     const pendingEntry = {
-      id: newId,
-      loanId: Number(loanId),
-      timestamp,
-      type: 'REPAYMENT_REQUEST',
-      status: 'PENDING',
-      lender: loan.lender,
-      borrower: loan.name,
+      id: newId, loanId: Number(loanId), timestamp,
+      type: 'REPAYMENT_REQUEST', status: 'PENDING',
+      lender: loan.lender, borrower: loan.name,
       category: 'Repayment Request (Pending Approval)',
-      method,
-      principal: amt,
-      profit: 0,
-      total: amt,
-      notes: notes || 'Repayment submitted by borrower',
-      proof,
+      method, principal: amt, profit: 0, total: amt,
+      notes: notes || 'Repayment submitted by borrower', proof,
       assignedUserId: Number(req.user.id),
       submittedBy: req.user.username,
       submittedAt: new Date().toISOString()
@@ -160,12 +151,25 @@ app.get('/api/data',auth,async(req,res)=>{
   }
   res.json(out);
 });
+
 app.put('/api/data',auth,async(req,res)=>{
   if(req.user.role!=='ADMIN') return res.status(403).json({error:'Transaction users have view-only access.'});
   const payload=req.body||{};
   const client=await pool.connect();
   try {
     await client.query('BEGIN');
+    const borrowerLinkMap = new Map();
+    if (Array.isArray(payload.borrowers)) {
+      for (const b of payload.borrowers) {
+        if (b && b.name && b.linkedUsername) borrowerLinkMap.set(b.name, b.linkedUsername);
+      }
+    }
+    const existingBorrowers = await client.query("SELECT data FROM app_data WHERE resource='borrowers'");
+    for (const r of existingBorrowers.rows) {
+      if (r.data && r.data.name && r.data.linkedUsername && !borrowerLinkMap.has(r.data.name)) {
+        borrowerLinkMap.set(r.data.name, r.data.linkedUsername);
+      }
+    }
     for(const resource of resources) {
       const rows=Array.isArray(payload[resource])?payload[resource]:[];
       const ids=rows.map(x=>Number(x.id)).filter(Number.isFinite);
@@ -174,6 +178,11 @@ app.put('/api/data',auth,async(req,res)=>{
       for(const item of rows) {
         if(!item || !Number.isFinite(Number(item.id))) continue;
         let assigned=item.assignedUserId ? Number(item.assignedUserId) : null;
+        if (!assigned && resource === 'records' && item.name && borrowerLinkMap.has(item.name)) {
+          const linkedUsername = borrowerLinkMap.get(item.name);
+          const uq = await client.query("SELECT id FROM app_users WHERE username=$1 AND role='TRANSACTION_USER' AND is_frozen=false", [linkedUsername]);
+          if (uq.rowCount) assigned = Number(uq.rows[0].id);
+        }
         if(assigned) {
           const valid=await client.query('SELECT id FROM app_users WHERE id=$1 AND role=\'TRANSACTION_USER\' AND is_frozen=false',[assigned]);
           if(!valid.rowCount) assigned=null;
