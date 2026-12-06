@@ -29,8 +29,7 @@ app.use(cors());
 app.use(express.json({ limit: '15mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-const resources = ['records', 'smallProfits', 'internalRecords', 'lenders', 'borrowers', 'transactionLogs', 'deletedLogs', 'subBorrowerLoans'];
-const VALID_ROLES = ['ADMIN', 'TRANSACTION_USER', 'SUB_LENDER'];
+const resources = ['records', 'smallProfits', 'internalRecords', 'lenders', 'borrowers', 'transactionLogs', 'deletedLogs'];
 const safeUser = u => ({ id: Number(u.id), username: u.username, role: u.role, isFrozen: u.is_frozen });
 
 async function init() {
@@ -78,7 +77,7 @@ app.get('/api/users', auth, adminOnly, async (_req, res) => {
 
 app.post('/api/users', auth, adminOnly, async (req, res) => {
   const { username, password, role } = req.body || {};
-  if (!username?.trim() || !password || password.length < 8 || !VALID_ROLES.includes(role))
+  if (!username?.trim() || !password || password.length < 8 || !['ADMIN', 'TRANSACTION_USER'].includes(role))
     return res.status(400).json({ error: 'Enter username, password (at least 8 characters), and a valid role.' });
   try {
     const hash = await bcrypt.hash(password, 12);
@@ -91,15 +90,8 @@ app.post('/api/users', auth, adminOnly, async (req, res) => {
 });
 
 app.patch('/api/users/:id', auth, adminOnly, async (req, res) => {
-  const { isFrozen, password, role } = req.body || {};
+  const { isFrozen, password } = req.body || {};
   const usernameGuard = process.env.ADMIN_USERNAME || 'admin';
-
-  if (role !== undefined) {
-    if (!VALID_ROLES.includes(role)) return res.status(400).json({ error: 'Invalid role.' });
-    const r = await pool.query('UPDATE app_users SET role=$1 WHERE id=$2 AND username<>$3 RETURNING id', [role, req.params.id, usernameGuard]);
-    if (!r.rowCount) return res.status(404).json({ error: 'User not found or protected admin account.' });
-  }
-
   if (password !== undefined) {
     if (typeof password !== 'string' || password.length < 8)
       return res.status(400).json({ error: 'Password must be at least 8 characters.' });
@@ -107,12 +99,10 @@ app.patch('/api/users/:id', auth, adminOnly, async (req, res) => {
     const r = await pool.query('UPDATE app_users SET password_hash=$1 WHERE id=$2 AND username<>$3 RETURNING id', [hash, req.params.id, usernameGuard]);
     if (!r.rowCount) return res.status(404).json({ error: 'User not found or protected admin account.' });
   }
-
   if (isFrozen !== undefined) {
     const r = await pool.query('UPDATE app_users SET is_frozen=$1 WHERE id=$2 AND username<>$3 RETURNING id', [!!isFrozen, req.params.id, usernameGuard]);
     if (!r.rowCount) return res.status(404).json({ error: 'User not found or protected admin account.' });
   }
-
   const q = await pool.query('SELECT * FROM app_users WHERE id=$1', [req.params.id]);
   if (!q.rowCount) return res.status(404).json({ error: 'User not found.' });
   res.json(safeUser(q.rows[0]));
@@ -134,7 +124,7 @@ app.post('/api/repayment-request', auth, async (req, res) => {
     if (!proof || typeof proof !== 'string') return res.status(400).json({ error: 'Payment proof required.' });
 
     const loanQ = await pool.query("SELECT data FROM app_data WHERE resource='records' AND id=$1 AND assigned_user_id=$2", [loanId, req.user.id]);
-    if (!loanQ.rowCount) return res.status(403).json({ error: 'Amount not found or not assigned to you.' });
+    if (!loanQ.rowCount) return res.status(403).json({ error: 'Loan not found or not assigned to you.' });
     const loan = loanQ.rows[0].data;
 
     const newId = Date.now();
@@ -153,58 +143,12 @@ app.post('/api/repayment-request', auth, async (req, res) => {
   } catch (e) { console.error(e); res.status(500).json({ error: 'Could not submit repayment.' }); }
 });
 
-app.post('/api/sub-borrower-loan', auth, async (req, res) => {
-  try {
-    if (!['ADMIN', 'SUB_LENDER'].includes(req.user.role))
-      return res.status(403).json({ error: 'Only Admin or Sub-Lender can record sub-borrower amounts.' });
-    const { borrower, subBorrower, subBorrowerContact, subBorrowerPan, principal, profit, dateGiven, description, method, proof, parentLoanId } = req.body || {};
-    if (!borrower || !subBorrower) return res.status(400).json({ error: 'Borrower and sub-borrower names required.' });
-    const principalNum = Number(principal);
-    if (!Number.isFinite(principalNum) || principalNum <= 0) return res.status(400).json({ error: 'Principal must be > 0.' });
-
-    const newId = Date.now();
-    const entry = {
-      id: newId,
-      borrower,
-      subBorrower,
-      subBorrowerContact: subBorrowerContact || '',
-      subBorrowerPan: (subBorrowerPan || '').toUpperCase(),
-      principal: principalNum,
-      profit: Number(profit) || 0,
-      repaid: 0,
-      dateGiven: dateGiven || new Date().toISOString().slice(0, 10),
-      description: description || '',
-      method: method || 'UPI',
-      proof: proof || '',
-      isFrozen: false,
-      assignedUserId: req.user.role === 'SUB_LENDER' ? Number(req.user.id) : (req.body.assignedUserId ? Number(req.body.assignedUserId) : null),
-      parentLoanId: parentLoanId || null,
-      createdBy: req.user.username,
-      createdAt: new Date().toISOString()
-    };
-
-    await pool.query("INSERT INTO app_data(resource,id,assigned_user_id,data,updated_at) VALUES('subBorrowerLoans',$1,$2,$3,NOW())", [newId, entry.assignedUserId, entry]);
-
-    const logEntry = {
-      id: newId + 1, loanId: newId, timestamp: `${entry.dateGiven} 00:00:00`, type: 'OUTFLOW',
-      lender: borrower, borrower: subBorrower, category: 'Sub-Borrower Disbursement',
-      method: entry.method, principal: principalNum, profit: 0, total: principalNum,
-      notes: `Sub-borrower amount to ${subBorrower}${description ? ' — ' + description : ''}`,
-      proof: entry.proof, assignedUserId: entry.assignedUserId
-    };
-    await pool.query("INSERT INTO app_data(resource,id,assigned_user_id,data,updated_at) VALUES('transactionLogs',$1,$2,$3,NOW())", [logEntry.id, entry.assignedUserId, logEntry]);
-
-    res.json({ ok: true, id: newId });
-  } catch (e) { console.error(e); res.status(500).json({ error: 'Could not save sub-borrower amount.' }); }
-});
-
 app.get('/api/data', auth, async (req, res) => {
   const out = Object.fromEntries(resources.map(r => [r, []]));
   const q = req.user.role === 'ADMIN'
     ? await pool.query('SELECT resource,data FROM app_data ORDER BY id')
     : await pool.query('SELECT resource,data FROM app_data WHERE assigned_user_id=$1 ORDER BY id', [req.user.id]);
   for (const row of q.rows) out[row.resource].push(row.data);
-
   if (req.user.role === 'ADMIN') {
     const u = await pool.query('SELECT * FROM app_users ORDER BY id');
     out.users = u.rows.map(safeUser);
@@ -224,10 +168,9 @@ app.get('/api/data', auth, async (req, res) => {
 });
 
 app.put('/api/data', auth, async (req, res) => {
-  if (req.user.role !== 'ADMIN') return res.status(403).json({ error: 'Only admins can save bulk data.' });
+  if (req.user.role !== 'ADMIN') return res.status(403).json({ error: 'Transaction users have view-only access.' });
   const payload = req.body || {};
   const client = await pool.connect();
-
   try {
     await client.query('BEGIN');
     const borrowerLinkMap = new Map();
@@ -254,11 +197,11 @@ app.put('/api/data', auth, async (req, res) => {
         let assigned = item.assignedUserId ? Number(item.assignedUserId) : null;
         if (!assigned && resource === 'records' && item.name && borrowerLinkMap.has(item.name)) {
           const linkedUsername = borrowerLinkMap.get(item.name);
-          const uq = await client.query("SELECT id FROM app_users WHERE username=$1 AND role IN ('TRANSACTION_USER','SUB_LENDER') AND is_frozen=false", [linkedUsername]);
+          const uq = await client.query("SELECT id FROM app_users WHERE username=$1 AND role='TRANSACTION_USER' AND is_frozen=false", [linkedUsername]);
           if (uq.rowCount) assigned = Number(uq.rows[0].id);
         }
         if (assigned) {
-          const valid = await client.query("SELECT id FROM app_users WHERE id=$1 AND role IN ('TRANSACTION_USER','SUB_LENDER') AND is_frozen=false", [assigned]);
+          const valid = await client.query("SELECT id FROM app_users WHERE id=$1 AND role='TRANSACTION_USER' AND is_frozen=false", [assigned]);
           if (!valid.rowCount) assigned = null;
         }
         await client.query(
