@@ -142,6 +142,7 @@
       <button class="nav-tab active" id="tab-ledger" onclick="switchPage('ledger')">Amount Ledger</button>
       <button class="nav-tab admin-only-tab" id="tab-profit-details" onclick="switchPage('profit-details')">Profit Details</button>
       <button class="nav-tab admin-only-tab" id="tab-internal" onclick="switchPage('internal')">Inter-Lender Amounts</button>
+      <button class="nav-tab sub-lender-tab" id="tab-sub-borrower" onclick="switchPage('sub-borrower')" style="display:none;">Borrower to Sub-Borrower</button>
       <button class="nav-tab admin-only-tab" id="tab-reports" onclick="switchPage('reports')">Reports & Analytics</button>
       <button class="nav-tab admin-only-tab" id="tab-logs" onclick="switchPage('logs')">Payment & Receipt Logs</button>
       <button class="nav-tab admin-only-tab" id="tab-deleted-logs" onclick="switchPage('deleted-logs')">Deleted Entry Logs</button>
@@ -277,6 +278,37 @@
       </div>
     </div>
 
+    <!-- BORROWER TO SUB-BORROWER -->
+    <div id="page-sub-borrower" class="page-section">
+      <div class="helper-banner">When a borrower receives an amount from a lender, they can lend a portion to a sub-borrower. Record those amounts here.</div>
+      <div class="card form-card">
+        <h2>Record Sub-Borrower Amount</h2>
+        <form id="subBorrowerForm" class="form-grid">
+          <div class="form-group"><label>Borrower (Lender) *</label><select id="sbBorrowerSelect" required><option value="">-- Select Borrower --</option></select></div>
+          <div class="form-group"><label>Sub-Borrower Name *</label><input type="text" id="sbName" required /></div>
+          <div class="form-group"><label>Sub-Borrower Contact</label><input type="text" id="sbContact" /></div>
+          <div class="form-group"><label>Sub-Borrower PAN</label><input type="text" id="sbPan" class="pan-input" maxlength="10" /></div>
+          <div class="form-group"><label>Principal (₹) *</label><input type="number" id="sbPrincipal" min="0" step="any" required /></div>
+          <div class="form-group"><label>Profit (₹)</label><input type="number" id="sbProfit" min="0" step="any" value="0" /></div>
+          <div class="form-group"><label>Date *</label><input type="date" id="sbDate" required /></div>
+          <div class="form-group"><label>Method *</label><select id="sbMethod"><option value="UPI">UPI</option><option value="Bank Transfer">Bank Transfer</option><option value="Cash">Cash</option><option value="Other">Other</option></select></div>
+          <div class="form-group"><label>Proof</label><input type="file" id="sbProof" accept="image/*" /></div>
+          <div class="form-group" style="grid-column: span 2;"><label>Description / Notes</label><input type="text" id="sbDescription" placeholder="e.g., Sub-lending for business" /></div>
+          <div class="form-group" style="grid-column: 1 / -1;"><button type="submit" class="btn-primary" style="width:100%;">+ Record Sub-Borrower Amount</button></div>
+        </form>
+      </div>
+      <div class="table-controls">
+        <input type="text" id="sbSearchInput" class="search-input" placeholder="Search..." onkeyup="renderSubBorrowerPage()" />
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>#</th><th>Borrower (Lender)</th><th>Sub-Borrower</th><th>Contact</th><th>PAN</th><th>Date</th><th>Method</th><th>Proof</th><th>Principal</th><th>Profit</th><th>Total Due</th><th>Repaid</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="subBorrowerBody"></tbody>
+          <tfoot id="subBorrowerFoot"></tfoot>
+        </table>
+      </div>
+    </div>
+
     <!-- REPORTS -->
     <div id="page-reports" class="page-section">
       <div class="helper-banner">Reports with totals. Select "All Lenders" to view the entire portfolio.</div>
@@ -284,6 +316,7 @@
         <button class="btn-primary" id="repTabLender" onclick="switchReportSubTab('lender')">Lender</button>
         <button class="btn-secondary" id="repTabBorrower" onclick="switchReportSubTab('borrower')">Borrower</button>
         <button class="btn-secondary" id="repTabInterLender" onclick="switchReportSubTab('inter-lender')">Inter-Lender</button>
+        <button class="btn-secondary" id="repTabSubBorrower" onclick="switchReportSubTab('sub-borrower')">Sub-Borrower</button>
         <button class="btn-secondary" id="repTabConsolidated" onclick="switchReportSubTab('consolidated')">Consolidated</button>
       </div>
       <div id="subRepLender" class="sub-report-section">
@@ -338,6 +371,23 @@
             </thead>
             <tbody id="repInterLenderBody"></tbody>
             <tfoot id="repInterLenderFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+      <div id="subRepSubBorrower" class="sub-report-section" style="display: none;">
+        <div class="helper-banner">Aggregated sub-borrower amounts, repayments, and outstanding balance.</div>
+        <div class="summary-grid">
+          <div class="card"><div class="card-title">Total Principal</div><div class="card-value" id="repSbPrincipal">₹0</div></div>
+          <div class="card"><div class="card-title">Profit Target</div><div class="card-value" style="color:var(--primary);" id="repSbProfit">₹0</div></div>
+          <div class="card"><div class="card-title">Total Due</div><div class="card-value" style="color:var(--danger);" id="repSbTotal">₹0</div></div>
+          <div class="card"><div class="card-title">Total Repaid</div><div class="card-value" style="color:var(--success);" id="repSbRepaid">₹0</div></div>
+          <div class="card"><div class="card-title">Balance Outstanding</div><div class="card-value" style="color:var(--danger);" id="repSbBalance">₹0</div></div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>#</th><th>Borrower (Lender)</th><th>Sub-Borrower</th><th>Contact</th><th>Date</th><th>Principal</th><th>Profit</th><th>Total Due</th><th>Repaid</th><th>Balance</th><th>Status</th></tr></thead>
+            <tbody id="repSubBorrowerBody"></tbody>
+            <tfoot id="repSubBorrowerFoot"></tfoot>
           </table>
         </div>
       </div>
@@ -455,13 +505,13 @@
 
     <!-- USERS -->
     <div id="page-users" class="page-section">
-      <div class="helper-banner">Create Admin or Transaction Users.</div>
+      <div class="helper-banner">Create Admin, Transaction Users (Borrower), or Sub-Lenders.</div>
       <div class="card form-card">
         <h2>Create User</h2>
         <form id="userForm" class="form-grid">
           <div class="form-group"><label>Username *</label><input type="text" id="newUsername" required /></div>
           <div class="form-group"><label>Password * (min 8)</label><input type="password" id="newPassword" required /></div>
-          <div class="form-group"><label>Role *</label><select id="newUserRole" required><option value="TRANSACTION_USER">Transaction User</option><option value="ADMIN">Admin</option></select></div>
+          <div class="form-group"><label>Role *</label><select id="newUserRole" required><option value="TRANSACTION_USER">Transaction User (Borrower)</option><option value="SUB_LENDER">Sub-Lender (Borrower who lends to sub-borrowers)</option><option value="ADMIN">Admin</option></select></div>
           <div class="form-group"><button type="submit" class="btn-primary admin-action-btn" style="width: 100%;">+ Create User</button></div>
         </form>
       </div>
@@ -559,8 +609,9 @@
     document.getElementById("dateGiven").valueAsDate = new Date();
     document.getElementById("internalDate").valueAsDate = new Date();
     document.getElementById("spDate").valueAsDate = new Date();
+    document.getElementById("sbDate").valueAsDate = new Date();
 
-    let records=[],smallProfits=[],internalRecords=[],lenders=[],borrowers=[],transactionLogs=[],deletedLogs=[],users=[];
+    let records=[],smallProfits=[],internalRecords=[],lenders=[],borrowers=[],transactionLogs=[],deletedLogs=[],users=[],subBorrowerLoans=[];
     let currentUser={username:"Guest",role:"GUEST",id:null};
     let isAdmin=false;
     let apiToken=sessionStorage.getItem("lendingApiToken")||"";
@@ -576,15 +627,16 @@
       const data=await api('/api/data');
       records=data.records||[];smallProfits=data.smallProfits||[];internalRecords=data.internalRecords||[];
       lenders=data.lenders||[];borrowers=data.borrowers||[];transactionLogs=data.transactionLogs||[];deletedLogs=data.deletedLogs||[];users=data.users||[];
-      [records,smallProfits,internalRecords,lenders,borrowers,users].forEach(a=>a.forEach(x=>{if(x.isFrozen===undefined)x.isFrozen=true;}));
-      populateDropdowns();populateInternalDropdowns();populateSmallProfitDropdowns();populateReportDropdowns();populateAssignmentDropdowns();updateAuthUI();
+      subBorrowerLoans=data.subBorrowerLoans||[];
+      [records,smallProfits,internalRecords,lenders,borrowers,users,subBorrowerLoans].forEach(a=>a.forEach(x=>{if(x.isFrozen===undefined)x.isFrozen=true;}));
+      populateDropdowns();populateInternalDropdowns();populateSmallProfitDropdowns();populateReportDropdowns();populateAssignmentDropdowns();populateSubBorrowerDropdowns();updateAuthUI();
     }
 
     function populateAssignmentDropdowns(){
       ['loanAssignedUser','spAssignedUser','internalAssignedUser'].forEach(id=>{
         const el=document.getElementById(id);if(!el)return;
         const value=el.value;el.innerHTML='<option value="">Admin / Unassigned</option>';
-        users.filter(u=>u.role==='TRANSACTION_USER'&&!u.isFrozen).forEach(u=>{const o=document.createElement('option');o.value=u.id;o.textContent=u.username;el.appendChild(o);});el.value=value;
+        users.filter(u=>(u.role==='TRANSACTION_USER'||u.role==='SUB_LENDER')&&!u.isFrozen).forEach(u=>{const o=document.createElement('option');o.value=u.id;o.textContent=u.username;el.appendChild(o);});el.value=value;
         const wrapper=el.closest('.admin-assignment');if(wrapper)wrapper.style.display=isAdmin?'block':'none';
       });
     }
@@ -628,8 +680,11 @@
       document.body.classList.toggle('user-mode',!isAdmin);
       document.querySelectorAll('.header-actions .admin-only').forEach(el=>{el.style.display=isAdmin?'':'none';});
 
+      const isSubLender = currentUser.role === 'SUB_LENDER';
+
       document.querySelectorAll("form input, form select, form button").forEach(el=>{
-        if(!isAdmin){
+        const isSubBorrowerField = el.closest('#subBorrowerForm');
+        if(!isAdmin && !(isSubLender && isSubBorrowerField)){
           if(el.tagName==='INPUT'||el.tagName==='SELECT'){
             if(!el.classList.contains('search-input')&&!el.classList.contains('filter-select')) el.disabled=true;
           }else if(el.tagName==='BUTTON'&&!el.classList.contains('btn-secondary')) el.disabled=true;
@@ -637,6 +692,7 @@
       });
 
       document.querySelectorAll('.admin-only-tab').forEach(t=>{t.style.display=isAdmin?'':'none';});
+      document.querySelectorAll('.sub-lender-tab').forEach(t=>{t.style.display=(isAdmin||isSubLender)?'':'none';});
       document.querySelectorAll('.user-only-tab').forEach(t=>{t.style.display=isAdmin?'none':'';});
 
       const ledgerTab=document.getElementById('tab-ledger');
@@ -648,6 +704,7 @@
       if(!isAdmin){
         const active=document.querySelector('.page-section.active');
         const userHiddenPages=['page-profit-details','page-internal','page-reports','page-logs','page-deleted-logs','page-borrowers','page-lenders','page-users','page-repayment-approvals'];
+        if(!isSubLender) userHiddenPages.push('page-sub-borrower');
         if(active&&userHiddenPages.includes(active.id)) switchPage('ledger');
       }
 
@@ -659,6 +716,7 @@
       renderLogsPage();
       renderDeletedLogsPage();
       renderUsersPage();
+      renderSubBorrowerPage();
       populateReportDropdowns();
       if(isAdmin) renderRepaymentApprovalsPage();
       else renderMyRepaymentsPage();
@@ -669,7 +727,7 @@
         if(confirm(`Log out of ${currentUser.username}?`)){
           apiToken="";sessionStorage.removeItem("lendingApiToken");
           currentUser={username:"Guest",role:"GUEST",id:null};
-          isAdmin=false;records=[];smallProfits=[];internalRecords=[];lenders=[];borrowers=[];transactionLogs=[];deletedLogs=[];users=[];
+          isAdmin=false;records=[];smallProfits=[];internalRecords=[];lenders=[];borrowers=[];transactionLogs=[];deletedLogs=[];users=[];subBorrowerLoans=[];
           updateAuthUI();
         }
       }
@@ -690,6 +748,7 @@
       else if(page==="reports"){populateReportDropdowns();renderLenderReport();}
       else if(page==="internal"){populateInternalDropdowns();renderInternalTable();}
       else if(page==="profit-details"){populateSmallProfitDropdowns();renderProfitDetailsPage();}
+      else if(page==="sub-borrower"){populateSubBorrowerDropdowns();renderSubBorrowerPage();}
       else{populateDropdowns();renderTable();}
     }
 
@@ -697,21 +756,24 @@
       document.getElementById("subRepLender").style.display=subTab==='lender'?'block':'none';
       document.getElementById("subRepBorrower").style.display=subTab==='borrower'?'block':'none';
       document.getElementById("subRepInterLender").style.display=subTab==='inter-lender'?'block':'none';
+      document.getElementById("subRepSubBorrower").style.display=subTab==='sub-borrower'?'block':'none';
       document.getElementById("subRepConsolidated").style.display=subTab==='consolidated'?'block':'none';
       document.getElementById("repTabLender").className=subTab==='lender'?'btn-primary':'btn-secondary';
       document.getElementById("repTabBorrower").className=subTab==='borrower'?'btn-primary':'btn-secondary';
       document.getElementById("repTabInterLender").className=subTab==='inter-lender'?'btn-primary':'btn-secondary';
+      document.getElementById("repTabSubBorrower").className=subTab==='sub-borrower'?'btn-primary':'btn-secondary';
       document.getElementById("repTabConsolidated").className=subTab==='consolidated'?'btn-primary':'btn-secondary';
       if(subTab==='consolidated')renderConsolidatedReport();
       else if(subTab==='inter-lender')renderInterLenderReport();
+      else if(subTab==='sub-borrower')renderSubBorrowerReport();
     }
 
     function saveData(){
       if(!isAdmin)return;
-      api('/api/data',{method:'PUT',body:JSON.stringify({records,smallProfits,internalRecords,lenders,borrowers,transactionLogs,deletedLogs})})
+      api('/api/data',{method:'PUT',body:JSON.stringify({records,smallProfits,internalRecords,lenders,borrowers,transactionLogs,deletedLogs,subBorrowerLoans})})
         .catch(e=>alert('Could not save: '+e.message));
-      populateDropdowns();populateInternalDropdowns();populateSmallProfitDropdowns();populateReportDropdowns();populateAssignmentDropdowns();
-      renderTable();renderProfitDetailsPage();renderInternalTable();renderLendersPage();renderBorrowersPage();renderLogsPage();renderDeletedLogsPage();renderUsersPage();
+      populateDropdowns();populateInternalDropdowns();populateSmallProfitDropdowns();populateReportDropdowns();populateAssignmentDropdowns();populateSubBorrowerDropdowns();
+      renderTable();renderProfitDetailsPage();renderInternalTable();renderLendersPage();renderBorrowersPage();renderLogsPage();renderDeletedLogsPage();renderUsersPage();renderSubBorrowerPage();
       if(isAdmin)renderRepaymentApprovalsPage();
     }
 
@@ -754,6 +816,23 @@
       repBorrower.innerHTML=`<option value="">-- Select Borrower --</option>`;
       borrowers.forEach(b=>repBorrower.add(new Option(b.name,b.name)));
       repBorrower.value=curBorrower;
+    }
+
+    function populateSubBorrowerDropdowns(){
+      const sel=document.getElementById("sbBorrowerSelect");
+      if(!sel)return;
+      const old=sel.value;
+      sel.innerHTML='<option value="">-- Select Borrower --</option>';
+      let list=borrowers.slice();
+      if(currentUser.role==='SUB_LENDER'){
+        const me=users.find(u=>u.id===currentUser.id);
+        if(me){
+          const myBorrower=borrowers.find(b=>b.linkedUsername===me.username);
+          if(myBorrower) list=[myBorrower];
+        }
+      }
+      list.sort((a,b)=>a.name.localeCompare(b.name)).forEach(b=>sel.add(new Option(b.name,b.name)));
+      if(old)sel.value=old;
     }
 
     function renderLenderReport(){
@@ -817,22 +896,38 @@
         const due=rec.principal+rec.profit;
         const balance=Math.max(0,due-rec.repaid);
         const isCleared=balance<=0;
-        totalPrincipal+=rec.principal;
-        totalProfit+=rec.profit;
-        totalDue+=due;
-        totalRepaid+=rec.repaid;
-        totalBalance+=balance;
+        totalPrincipal+=rec.principal;totalProfit+=rec.profit;totalDue+=due;totalRepaid+=rec.repaid;totalBalance+=balance;
         tbody.innerHTML+=`<tr><td>${idx+1}</td><td><span class="badge badge-lender">${rec.lenderFrom}</span></td><td><span class="badge badge-internal">${rec.lenderTo}</span></td><td class="wrap-cell">${rec.description||"-"}</td><td>${rec.dateGiven}</td><td><span class="badge badge-pay">${rec.method}</span></td><td>₹${rec.principal.toLocaleString()}</td><td>₹${rec.profit.toLocaleString()}</td><td>₹${due.toLocaleString()}</td><td style="color:var(--success);">₹${rec.repaid.toLocaleString()}</td><td style="color:${balance>0?'var(--danger)':'var(--success)'};font-weight:bold;">₹${balance.toLocaleString()}</td><td><span class="badge ${isCleared?'badge-cleared':'badge-active'}">${isCleared?'Cleared':'Active'}</span></td></tr>`;
       });
-      if(internalRecords.length===0){
-        tbody.innerHTML=`<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:20px;">No inter-lender amounts recorded yet.</td></tr>`;
-      }
+      if(internalRecords.length===0){tbody.innerHTML=`<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:20px;">No inter-lender amounts recorded yet.</td></tr>`;}
       tfoot.innerHTML=`<tr><td colspan="6" style="text-align:right;">TOTAL</td><td>₹${totalPrincipal.toLocaleString()}</td><td>₹${totalProfit.toLocaleString()}</td><td>₹${totalDue.toLocaleString()}</td><td style="color:var(--success);">₹${totalRepaid.toLocaleString()}</td><td style="color:${totalBalance>0?'var(--danger)':'var(--success)'};">₹${totalBalance.toLocaleString()}</td><td></td></tr>`;
       document.getElementById("repIntPrincipal").textContent="₹"+totalPrincipal.toLocaleString();
       document.getElementById("repIntProfit").textContent="₹"+totalProfit.toLocaleString();
       document.getElementById("repIntTotal").textContent="₹"+totalDue.toLocaleString();
       document.getElementById("repIntRepaid").textContent="₹"+totalRepaid.toLocaleString();
       document.getElementById("repIntBalance").textContent="₹"+totalBalance.toLocaleString();
+    }
+
+    function renderSubBorrowerReport(){
+      const tbody=document.getElementById("repSubBorrowerBody");
+      const tfoot=document.getElementById("repSubBorrowerFoot");
+      if(!tbody)return;
+      tbody.innerHTML="";
+      let totalPrincipal=0,totalProfit=0,totalDue=0,totalRepaid=0,totalBalance=0;
+      subBorrowerLoans.forEach((rec,idx)=>{
+        const due=rec.principal+rec.profit;
+        const balance=Math.max(0,due-rec.repaid);
+        const isCleared=balance<=0;
+        totalPrincipal+=rec.principal;totalProfit+=rec.profit;totalDue+=due;totalRepaid+=rec.repaid;totalBalance+=balance;
+        tbody.innerHTML+=`<tr><td>${idx+1}</td><td class="wrap-cell"><strong>${rec.borrower}</strong></td><td class="wrap-cell"><strong>${rec.subBorrower}</strong></td><td>${rec.subBorrowerContact||"-"}</td><td>${rec.dateGiven}</td><td>₹${rec.principal.toLocaleString()}</td><td>₹${rec.profit.toLocaleString()}</td><td>₹${due.toLocaleString()}</td><td style="color:var(--success);">₹${rec.repaid.toLocaleString()}</td><td style="color:${balance>0?'var(--danger)':'var(--success)'};font-weight:bold;">₹${balance.toLocaleString()}</td><td><span class="badge ${isCleared?'badge-cleared':'badge-active'}">${isCleared?'Cleared':'Active'}</span></td></tr>`;
+      });
+      if(subBorrowerLoans.length===0){tbody.innerHTML=`<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:20px;">No sub-borrower amounts recorded yet.</td></tr>`;}
+      tfoot.innerHTML=`<tr><td colspan="5" style="text-align:right;">TOTAL</td><td>₹${totalPrincipal.toLocaleString()}</td><td>₹${totalProfit.toLocaleString()}</td><td>₹${totalDue.toLocaleString()}</td><td style="color:var(--success);">₹${totalRepaid.toLocaleString()}</td><td style="color:${totalBalance>0?'var(--danger)':'var(--success)'};">₹${totalBalance.toLocaleString()}</td><td></td></tr>`;
+      document.getElementById("repSbPrincipal").textContent="₹"+totalPrincipal.toLocaleString();
+      document.getElementById("repSbProfit").textContent="₹"+totalProfit.toLocaleString();
+      document.getElementById("repSbTotal").textContent="₹"+totalDue.toLocaleString();
+      document.getElementById("repSbRepaid").textContent="₹"+totalRepaid.toLocaleString();
+      document.getElementById("repSbBalance").textContent="₹"+totalBalance.toLocaleString();
     }
 
     function renderConsolidatedReport(){
@@ -896,7 +991,7 @@
       document.getElementById("panCard").value=b?b.pan||"":"";
       const userSelect=document.getElementById("loanAssignedUser");
       if(b&&b.linkedUsername){
-        const linkedUser=users.find(u=>u.username===b.linkedUsername&&u.role==='TRANSACTION_USER'&&!u.isFrozen);
+        const linkedUser=users.find(u=>u.username===b.linkedUsername&&(u.role==='TRANSACTION_USER'||u.role==='SUB_LENDER')&&!u.isFrozen);
         if(linkedUser)userSelect.value=linkedUser.id;
       }
     }
@@ -1148,6 +1243,34 @@
       document.getElementById("internalDate").valueAsDate=new Date();
     }
 
+    document.getElementById("subBorrowerForm").addEventListener("submit",function(e){
+      e.preventDefault();
+      if(!isAdmin && currentUser.role!=='SUB_LENDER')return alert("Only Admin or Sub-Lender can record.");
+      const borrower=document.getElementById("sbBorrowerSelect").value;
+      const subBorrower=document.getElementById("sbName").value.trim();
+      const subBorrowerContact=document.getElementById("sbContact").value.trim();
+      const subBorrowerPan=document.getElementById("sbPan").value.trim().toUpperCase();
+      const principal=parseFloat(document.getElementById("sbPrincipal").value)||0;
+      const profit=parseFloat(document.getElementById("sbProfit").value)||0;
+      const dateGiven=document.getElementById("sbDate").value;
+      const method=document.getElementById("sbMethod").value;
+      const description=document.getElementById("sbDescription").value.trim();
+      const file=document.getElementById("sbProof").files[0];
+      if(!borrower||!subBorrower||principal<=0||!dateGiven)return alert("Fill required fields.");
+      const doSave=(proofUrl)=>{
+        api('/api/sub-borrower-loan',{method:'POST',body:JSON.stringify({borrower,subBorrower,subBorrowerContact,subBorrowerPan,principal,profit,dateGiven,method,description,proof:proofUrl})})
+          .then(async()=>{
+            alert("✓ Sub-borrower amount recorded.");
+            document.getElementById("subBorrowerForm").reset();
+            document.getElementById("sbDate").valueAsDate=new Date();
+            await loadAppData();
+          })
+          .catch(err=>alert("Failed: "+err.message));
+      };
+      if(file){const reader=new FileReader();reader.onload=(ev)=>doSave(ev.target.result);reader.readAsDataURL(file);}
+      else doSave("");
+    });
+
     function renderTable(){
       const tbody=document.getElementById("ledgerBody");
       const tfoot=document.getElementById("ledgerFoot");
@@ -1247,6 +1370,73 @@
       tfoot.innerHTML=`<tr><td colspan="7" style="text-align:right;">TOTAL</td><td>₹${totalPrincipal.toLocaleString()}</td><td>₹${totalProfit.toLocaleString()}</td><td>₹${totalDue.toLocaleString()}</td><td style="color:var(--success);">₹${totalRepaid.toLocaleString()}</td><td style="color:${totalBalance>0?'var(--danger)':'var(--success)'};">₹${totalBalance.toLocaleString()}</td><td colspan="2"></td></tr>`;
     }
 
+    function renderSubBorrowerPage(){
+      const tbody=document.getElementById("subBorrowerBody");
+      const tfoot=document.getElementById("subBorrowerFoot");
+      if(!tbody)return;
+      const search=(document.getElementById("sbSearchInput").value||"").toLowerCase();
+      tbody.innerHTML="";
+      let totalPrincipal=0,totalProfit=0,totalDue=0,totalRepaid=0,totalBalance=0;
+      subBorrowerLoans.forEach((rec,idx)=>{
+        if(!rec.borrower.toLowerCase().includes(search)&&!rec.subBorrower.toLowerCase().includes(search))return;
+        const due=rec.principal+rec.profit;
+        const balance=Math.max(0,due-rec.repaid);
+        const isCleared=balance<=0;
+        const isFrozen=rec.isFrozen===true;
+        totalPrincipal+=rec.principal;totalProfit+=rec.profit;totalDue+=due;totalRepaid+=rec.repaid;totalBalance+=balance;
+        const proofHtml=rec.proof?`<img src="${rec.proof}" class="proof-thumb" onclick="openImageModal('${rec.proof}')" />`:"-";
+        const tr=document.createElement("tr");
+        if(isFrozen)tr.classList.add("row-frozen");
+        tr.innerHTML=`<td>${idx+1}</td><td class="wrap-cell"><strong>${rec.borrower}</strong></td><td class="wrap-cell"><strong>${rec.subBorrower}</strong></td><td>${rec.subBorrowerContact||"-"}</td><td>${rec.subBorrowerPan?`<span class="pan-code">${rec.subBorrowerPan}</span>`:"-"}</td><td>${rec.dateGiven}</td><td><span class="badge badge-pay">${rec.method}</span></td><td>${proofHtml}</td><td>₹${rec.principal.toLocaleString()}</td><td>₹${rec.profit.toLocaleString()}</td><td>₹${due.toLocaleString()}</td><td style="color:var(--success);">₹${rec.repaid.toLocaleString()}</td><td style="color:${balance>0?'var(--danger)':'var(--success)'};font-weight:bold;">₹${balance.toLocaleString()}</td><td><span class="badge ${isFrozen?'badge-frozen':(isCleared?'badge-cleared':'badge-active')}">${isFrozen?'Frozen':(isCleared?'Cleared':'Active')}</span></td><td class="actions-cell"><button class="btn-success btn-sm" onclick="openSbReturnModal(${rec.id})">+ Return</button>${isAdmin?`<button class="btn-warning btn-sm" onclick="toggleSbFreeze(${rec.id})">${isFrozen?'Unfreeze':'Freeze'}</button><button class="btn-danger btn-sm" onclick="promptDeleteSb(${rec.id})">Delete</button>`:''}</td>`;
+        tbody.appendChild(tr);
+      });
+      if(subBorrowerLoans.length===0){tbody.innerHTML=`<tr><td colspan="15" style="text-align:center;color:var(--muted);padding:20px;">No sub-borrower amounts recorded yet.</td></tr>`;}
+      tfoot.innerHTML=`<tr><td colspan="8" style="text-align:right;">TOTAL</td><td>₹${totalPrincipal.toLocaleString()}</td><td>₹${totalProfit.toLocaleString()}</td><td>₹${totalDue.toLocaleString()}</td><td style="color:var(--success);">₹${totalRepaid.toLocaleString()}</td><td style="color:${totalBalance>0?'var(--danger)':'var(--success)'};">₹${totalBalance.toLocaleString()}</td><td colspan="2"></td></tr>`;
+    }
+
+    async function openSbReturnModal(id){
+      const rec=subBorrowerLoans.find(r=>r.id===id);
+      if(!rec)return alert("Not found.");
+      const due=rec.principal+rec.profit;
+      const balance=Math.max(0,due-rec.repaid);
+      if(currentUser.role!=='ADMIN'){
+        return alert("Only Admin can record returns on sub-borrower amounts. Please contact admin.");
+      }
+      const amt=prompt(`Record return from ${rec.subBorrower}.\n\nCurrent balance: ₹${balance.toLocaleString()}\n\nEnter principal amount received (₹):`,"0");
+      if(amt===null)return;
+      const num=parseFloat(amt)||0;
+      if(num<=0)return alert("Enter amount > 0.");
+      const profitAmt=prompt("Enter profit received (₹):","0");
+      if(profitAmt===null)return;
+      const prof=parseFloat(profitAmt)||0;
+      rec.repaid+=num;
+      rec.profit+=prof;
+      transactionLogs.unshift({id:Date.now(),loanId:id,timestamp:getCurrentTimestamp(),type:"INFLOW",lender:rec.borrower,borrower:rec.subBorrower,category:"Sub-Borrower Return",method:"Cash",principal:num,profit:prof,total:num+prof,notes:`Return from sub-borrower ${rec.subBorrower}`,proof:"",assignedUserId:rec.assignedUserId||null});
+      saveData();
+      renderSubBorrowerPage();
+      alert("Return recorded.");
+    }
+
+    async function toggleSbFreeze(id){
+      if(!isAdmin)return alert("Admin only.");
+      const rec=subBorrowerLoans.find(r=>r.id===id);
+      if(!rec)return;
+      rec.isFrozen=!rec.isFrozen;
+      saveData();
+      renderSubBorrowerPage();
+    }
+
+    function promptDeleteSb(id){
+      if(!isAdmin)return alert("Admin only.");
+      const rec=subBorrowerLoans.find(r=>r.id===id);
+      if(!rec)return;
+      if(rec.isFrozen)return alert("Unfreeze first.");
+      if(!confirm(`Delete sub-borrower amount for ${rec.subBorrower}?`))return;
+      subBorrowerLoans=subBorrowerLoans.filter(r=>r.id!==id);
+      saveData();
+      renderSubBorrowerPage();
+    }
+
     function renderBorrowersPage(){
       const tbody=document.getElementById("borrowersBody");
       const tfoot=document.getElementById("borrowersFoot");
@@ -1304,7 +1494,8 @@
         const canDelete=isAdmin&&!isFrozen&&u.username!=="admin";
         const tr=document.createElement("tr");
         if(isFrozen)tr.classList.add("row-frozen");
-        tr.innerHTML=`<td>${idx+1}</td><td><strong>${u.username}</strong></td><td><span class="badge ${u.role==='ADMIN'?'badge-cleared':'badge-pay'}">${u.role}</span></td><td><span class="badge ${isFrozen?'badge-frozen':'badge-active'}">${isFrozen?'Frozen':'Unfrozen'}</span></td><td class="actions-cell"><button class="btn-primary btn-sm" onclick="resetUserPassword(${u.id}, '${u.username}')" ${!isAdmin?'disabled':''}>Reset PW</button><button class="btn-warning btn-sm" onclick="toggleFreeze('USER', ${u.id})" ${!isAdmin?'disabled':''}>${isFrozen?'Unfreeze':'Freeze'}</button><button class="btn-danger btn-sm" onclick="promptDelete(${u.id}, 'USER')" ${!canDelete?'disabled':''}>Delete</button></td>`;
+        const roleBadge=u.role==='ADMIN'?'badge-cleared':u.role==='SUB_LENDER'?'badge-internal':'badge-pay';
+        tr.innerHTML=`<td>${idx+1}</td><td><strong>${u.username}</strong></td><td><span class="badge ${roleBadge}">${u.role}</span></td><td><span class="badge ${isFrozen?'badge-frozen':'badge-active'}">${isFrozen?'Frozen':'Unfrozen'}</span></td><td class="actions-cell"><button class="btn-secondary btn-sm" onclick="changeUserRole(${u.id}, '${u.username}')" ${!isAdmin||u.username==='admin'?'disabled':''}>Change Role</button><button class="btn-primary btn-sm" onclick="resetUserPassword(${u.id}, '${u.username}')" ${!isAdmin?'disabled':''}>Reset PW</button><button class="btn-warning btn-sm" onclick="toggleFreeze('USER', ${u.id})" ${!isAdmin?'disabled':''}>${isFrozen?'Unfreeze':'Freeze'}</button><button class="btn-danger btn-sm" onclick="promptDelete(${u.id}, 'USER')" ${!canDelete?'disabled':''}>Delete</button></td>`;
         tbody.appendChild(tr);
       });
     }
@@ -1444,6 +1635,20 @@
       reader.readAsDataURL(file);
     }
 
+    async function changeUserRole(userId, username){
+      if(!isAdmin)return;
+      const role=prompt(`Change role for "${username}".\n\nEnter one of: TRANSACTION_USER, SUB_LENDER, ADMIN`,"TRANSACTION_USER");
+      if(role===null)return;
+      const r=role.trim().toUpperCase();
+      if(!['TRANSACTION_USER','SUB_LENDER','ADMIN'].includes(r))return alert("Invalid role. Use TRANSACTION_USER, SUB_LENDER, or ADMIN.");
+      try{
+        await api(`/api/users/${userId}`,{method:'PATCH',body:JSON.stringify({role:r})});
+        users=await api('/api/users');
+        renderUsersPage();
+        alert(`Role changed to ${r} for "${username}".`);
+      }catch(err){alert("Failed: "+err.message);}
+    }
+
     async function resetUserPassword(userId,username){
       if(!isAdmin)return;
       const newPassword=prompt(`New password for "${username}" (min 8):`);
@@ -1546,7 +1751,7 @@
           users=users.filter(item=>item.id!==id);
         }
       }
-      if(type==='USER'){try{await api('/api/data',{method:'PUT',body:JSON.stringify({records,smallProfits,internalRecords,lenders,borrowers,transactionLogs,deletedLogs})});}catch(e){alert(e.message);}users=await api('/api/users');populateAssignmentDropdowns();renderUsersPage();}
+      if(type==='USER'){try{await api('/api/data',{method:'PUT',body:JSON.stringify({records,smallProfits,internalRecords,lenders,borrowers,transactionLogs,deletedLogs,subBorrowerLoans})});}catch(e){alert(e.message);}users=await api('/api/users');populateAssignmentDropdowns();renderUsersPage();}
       else saveData();
       closeDeleteReasonModal();
     }
@@ -1651,6 +1856,7 @@
         b.address=document.getElementById("editBAddress").value.trim();
         records.forEach(r=>{if(r.name===oldName)r.name=newName;});
         smallProfits.forEach(sp=>{if(sp.borrower===oldName)sp.borrower=newName;});
+        subBorrowerLoans.forEach(sb=>{if(sb.borrower===oldName)sb.borrower=newName;});
         saveData();
         closeEditBorrowerModal();
       }
@@ -1670,7 +1876,7 @@
     }
 
     function backupJSON(){
-      const payload={lenders,borrowers,records,smallProfits,internalRecords,transactionLogs,deletedLogs,users,currentUser};
+      const payload={lenders,borrowers,records,smallProfits,internalRecords,transactionLogs,deletedLogs,users,subBorrowerLoans,currentUser};
       const link=document.createElement("a");
       link.href="data:text/json;charset=utf-8,"+encodeURIComponent(JSON.stringify(payload,null,2));
       link.download=`backup_${new Date().toISOString().slice(0,10)}.json`;
@@ -1686,6 +1892,7 @@
           const imp=JSON.parse(ev.target.result);
           records=imp.records||[];smallProfits=imp.smallProfits||[];internalRecords=imp.internalRecords||[];
           lenders=imp.lenders||[];borrowers=imp.borrowers||[];transactionLogs=imp.transactionLogs||[];deletedLogs=imp.deletedLogs||[];
+          subBorrowerLoans=imp.subBorrowerLoans||[];
           users=imp.users||users;currentUser=imp.currentUser||currentUser;isAdmin=currentUser.role==="ADMIN";
           saveData();
           alert("Restored successfully!");
