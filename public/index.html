@@ -139,9 +139,9 @@
     </header>
 
     <div class="nav-tabs">
-      <button class="nav-tab active" id="tab-ledger" onclick="switchPage('ledger')">Loan Ledger</button>
+      <button class="nav-tab active" id="tab-ledger" onclick="switchPage('ledger')">Amount Ledger</button>
       <button class="nav-tab admin-only-tab" id="tab-profit-details" onclick="switchPage('profit-details')">Profit Details</button>
-      <button class="nav-tab admin-only-tab" id="tab-internal" onclick="switchPage('internal')">Inter-Lender Loans</button>
+      <button class="nav-tab admin-only-tab" id="tab-internal" onclick="switchPage('internal')">Inter-Lender Amounts</button>
       <button class="nav-tab admin-only-tab" id="tab-reports" onclick="switchPage('reports')">Reports & Analytics</button>
       <button class="nav-tab admin-only-tab" id="tab-logs" onclick="switchPage('logs')">Payment & Receipt Logs</button>
       <button class="nav-tab admin-only-tab" id="tab-deleted-logs" onclick="switchPage('deleted-logs')">Deleted Entry Logs</button>
@@ -152,7 +152,7 @@
       <button class="nav-tab user-only-tab" id="tab-my-repayments" onclick="switchPage('my-repayments')" style="display:none;">My Repayments</button>
     </div>
 
-    <!-- LEDGER -->
+    <!-- AMOUNT LEDGER -->
     <div id="page-ledger" class="page-section active">
       <div id="userOutstandingBanner" class="helper-banner" style="display:none; background:#fef3c7; border-color:#fcd34d; color:#92400e;"></div>
       <div class="summary-grid" id="adminSummaryGrid">
@@ -168,7 +168,7 @@
       </div>
 
       <div class="card form-card admin-only">
-        <h2>Add New Loan Entry (Disbursement)</h2>
+        <h2>Add New Amount Entry (Disbursement)</h2>
         <form id="loanForm" class="form-grid">
           <div class="form-group"><label>Lender Name (Friend) *</label><select id="lenderSelect" required><option value="">-- Select Lender --</option></select></div>
           <div class="form-group"><label>Borrower Name *</label><select id="borrowerSelect" required onchange="onBorrowerSelectChange()"><option value="">-- Select Borrower --</option></select></div>
@@ -178,9 +178,9 @@
           <div class="form-group"><label>Payment Method *</label><select id="paymentMethod" required><option value="UPI">UPI / GPay / PhonePe</option><option value="Bank Transfer">Bank Transfer (IMPS/NEFT)</option><option value="Cash">Cash</option><option value="Other">Other</option></select></div>
           <div class="form-group"><label>Date Given *</label><input type="date" id="dateGiven" required /></div>
           <div class="form-group"><label>Payment Proof (Screenshot)</label><input type="file" id="paymentProof" accept="image/*" /></div>
-          <div class="form-group" style="grid-column: span 2;"><label>Description / Notes</label><input type="text" id="loanDescription" placeholder="e.g., Personal loan, business expansion" /></div>
+          <div class="form-group" style="grid-column: span 2;"><label>Description / Notes</label><input type="text" id="loanDescription" placeholder="e.g., Personal amount, business expansion" /></div>
           <div class="form-group admin-assignment"><label>Assign transaction to user</label><select id="loanAssignedUser"><option value="">Admin / Unassigned</option></select></div>
-          <div class="form-group" style="grid-column: 1 / -1;"><button type="submit" class="btn-primary admin-action-btn" style="width: 100%;">+ Add Loan Record & Log Outflow</button></div>
+          <div class="form-group" style="grid-column: 1 / -1;"><button type="submit" class="btn-primary admin-action-btn" style="width: 100%;">+ Add Amount Record & Log Outflow</button></div>
         </form>
       </div>
 
@@ -217,7 +217,7 @@
         <h2>Add Small Profit Entry</h2>
         <form id="smallProfitForm" class="form-grid">
           <div class="form-group"><label>Borrower *</label><select id="spBorrowerSelect" required onchange="onSpBorrowerSelectChange()"><option value="">-- Select Borrower --</option></select></div>
-          <div class="form-group"><label>Associated Loan / Lender</label><select id="spLoanSelect" required><option value="">-- Select Loan --</option></select></div>
+          <div class="form-group"><label>Associated Amount / Lender</label><select id="spLoanSelect" required><option value="">-- Select Amount --</option></select></div>
           <div class="form-group"><label>Profit Amount (₹) *</label><input type="number" id="spAmount" min="0" step="any" required /></div>
           <div class="form-group"><label>Date *</label><input type="date" id="spDate" required /></div>
           <div class="form-group" style="grid-column: span 2;"><label>Description *</label><input type="text" id="spDescription" required /></div>
@@ -250,11 +250,11 @@
       </div>
     </div>
 
-    <!-- INTER-LENDER -->
+    <!-- INTER-LENDER AMOUNTS -->
     <div id="page-internal" class="page-section">
       <div class="helper-banner">One lender lends to another. Frozen by default.</div>
       <div class="card form-card">
-        <h2>Record Inter-Lender Loan</h2>
+        <h2>Record Inter-Lender Amount</h2>
         <form id="internalForm" class="form-grid">
           <div class="form-group"><label>Lender Giving *</label><select id="internalLenderFrom" required><option value="">-- Select --</option></select></div>
           <div class="form-group"><label>Lender Receiving *</label><select id="internalLenderTo" required><option value="">-- Select --</option></select></div>
@@ -265,7 +265,7 @@
           <div class="form-group"><label>Proof</label><input type="file" id="internalProof" accept="image/*" /></div>
           <div class="form-group" style="grid-column: span 2;"><label>Description / Notes</label><input type="text" id="internalDescription" placeholder="e.g., Pool expansion, emergency cash flow" /></div>
           <div class="form-group admin-assignment"><label>Assign to user</label><select id="internalAssignedUser"><option value="">Admin / Unassigned</option></select></div>
-          <div class="form-group" style="grid-column: 1 / -1;"><button type="submit" class="btn-primary admin-action-btn" style="width: 100%;">+ Record Inter-Lender Loan</button></div>
+          <div class="form-group" style="grid-column: 1 / -1;"><button type="submit" class="btn-primary admin-action-btn" style="width: 100%;">+ Record Inter-Lender Amount</button></div>
         </form>
       </div>
       <div class="table-wrapper">
@@ -319,7 +319,7 @@
         </div>
       </div>
       <div id="subRepInterLender" class="sub-report-section" style="display: none;">
-        <div class="helper-banner">Inter-lender loans between partners — who owes whom, with running balance and repayment status.</div>
+        <div class="helper-banner">Inter-lender amounts between partners — who owes whom, with running balance and repayment status.</div>
         <div class="summary-grid">
           <div class="card"><div class="card-title">Total Principal</div><div class="card-value" id="repIntPrincipal">₹0</div></div>
           <div class="card"><div class="card-title">Profit Target</div><div class="card-value" style="color:var(--primary);" id="repIntProfit">₹0</div></div>
@@ -418,7 +418,7 @@
       <div class="table-controls"><input type="text" id="borrowerSearchInput" class="search-input" placeholder="Search..." onkeyup="renderBorrowersPage()" /></div>
       <div class="table-wrapper">
         <table>
-          <thead><tr><th>#</th><th>Name</th><th>PAN</th><th>Contact</th><th>Address</th><th>Loans</th><th>Borrowed</th><th>Repaid</th><th>Profit</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead>
+          <thead><tr><th>#</th><th>Name</th><th>PAN</th><th>Contact</th><th>Address</th><th>Amounts</th><th>Borrowed</th><th>Repaid</th><th>Profit</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead>
           <tbody id="borrowersBody"></tbody>
           <tfoot id="borrowersFoot"></tfoot>
         </table>
@@ -438,7 +438,7 @@
       </div>
       <div class="table-wrapper">
         <table>
-          <thead><tr><th>#</th><th>Name</th><th>Contact</th><th>Active Loans</th><th>Total Lent</th><th>Profit</th><th>Repaid</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead>
+          <thead><tr><th>#</th><th>Name</th><th>Contact</th><th>Active Amounts</th><th>Total Lent</th><th>Profit</th><th>Repaid</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead>
           <tbody id="lendersBody"></tbody>
           <tfoot id="lendersFoot"></tfoot>
         </table>
@@ -473,7 +473,7 @@
 
     <!-- MY REPAYMENTS -->
     <div id="page-my-repayments" class="page-section">
-      <div class="helper-banner">All your loans and repayments submitted.</div>
+      <div class="helper-banner">All your amounts and repayments submitted.</div>
       <div class="table-wrapper">
         <table><thead><tr><th>#</th><th>Date & Time</th><th>Type</th><th>Lender</th><th>Amount</th><th>Method</th><th>Proof</th><th>Status / Notes</th></tr></thead><tbody id="myRepaymentsBody"></tbody></table>
       </div>
@@ -640,7 +640,7 @@
       document.querySelectorAll('.user-only-tab').forEach(t=>{t.style.display=isAdmin?'none':'';});
 
       const ledgerTab=document.getElementById('tab-ledger');
-      if(ledgerTab) ledgerTab.textContent=isAdmin?'Loan Ledger':'My Loans';
+      if(ledgerTab) ledgerTab.textContent=isAdmin?'Amount Ledger':'My Amounts';
 
       document.getElementById('adminSummaryGrid').style.display=isAdmin?'grid':'none';
       document.getElementById('userSummaryGrid').style.display=isAdmin?'none':'grid';
@@ -825,7 +825,7 @@
         tbody.innerHTML+=`<tr><td>${idx+1}</td><td><span class="badge badge-lender">${rec.lenderFrom}</span></td><td><span class="badge badge-internal">${rec.lenderTo}</span></td><td class="wrap-cell">${rec.description||"-"}</td><td>${rec.dateGiven}</td><td><span class="badge badge-pay">${rec.method}</span></td><td>₹${rec.principal.toLocaleString()}</td><td>₹${rec.profit.toLocaleString()}</td><td>₹${due.toLocaleString()}</td><td style="color:var(--success);">₹${rec.repaid.toLocaleString()}</td><td style="color:${balance>0?'var(--danger)':'var(--success)'};font-weight:bold;">₹${balance.toLocaleString()}</td><td><span class="badge ${isCleared?'badge-cleared':'badge-active'}">${isCleared?'Cleared':'Active'}</span></td></tr>`;
       });
       if(internalRecords.length===0){
-        tbody.innerHTML=`<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:20px;">No inter-lender loans recorded yet.</td></tr>`;
+        tbody.innerHTML=`<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:20px;">No inter-lender amounts recorded yet.</td></tr>`;
       }
       tfoot.innerHTML=`<tr><td colspan="6" style="text-align:right;">TOTAL</td><td>₹${totalPrincipal.toLocaleString()}</td><td>₹${totalProfit.toLocaleString()}</td><td>₹${totalDue.toLocaleString()}</td><td style="color:var(--success);">₹${totalRepaid.toLocaleString()}</td><td style="color:${totalBalance>0?'var(--danger)':'var(--success)'};">₹${totalBalance.toLocaleString()}</td><td></td></tr>`;
       document.getElementById("repIntPrincipal").textContent="₹"+totalPrincipal.toLocaleString();
@@ -880,7 +880,7 @@
     function onSpBorrowerSelectChange(){
       const selectedBorrower=document.getElementById("spBorrowerSelect").value;
       const spLoanSelect=document.getElementById("spLoanSelect");
-      spLoanSelect.innerHTML=`<option value="">-- Select Active Loan / Lender --</option>`;
+      spLoanSelect.innerHTML=`<option value="">-- Select Active Amount / Lender --</option>`;
       if(!selectedBorrower)return;
       records.filter(r=>r.name===selectedBorrower).forEach(r=>{
         const totalDue=r.principal+r.profit+getLoanSmallProfitsTotal(r.id);
@@ -911,7 +911,7 @@
       const descVal=document.getElementById("spDescription").value.trim();
       const isReceived=document.querySelector('input[name="spReceived"]:checked').value==="yes";
       const loanRecord=records.find(r=>r.id===loanIdVal);
-      if(!loanRecord)return alert("Invalid loan selected.");
+      if(!loanRecord)return alert("Invalid amount selected.");
       if(isReceived){
         const file=document.getElementById("spProof").files[0];
         const methodVal=document.getElementById("spMethod").value;
@@ -955,8 +955,8 @@
       const dateVal=document.getElementById("dateGiven").value;
       const descriptionVal=document.getElementById("loanDescription").value.trim();
       const loanId=Date.now();
-      records.unshift({id:loanId,lender:lenderVal,name:borrowerVal,description:descriptionVal,contact:bObj?bObj.phone:document.getElementById("contact").value.trim(),panCard:bObj?bObj.pan:document.getElementById("panCard").value.trim().toUpperCase(),principal:principalVal,profit:0,paymentMethod:methodVal,proof:proofDataUrl,repaid:0,dateGiven:dateVal,isFrozen:true,assignedUserId:document.getElementById("loanAssignedUser").value?Number(document.getElementById("loanAssignedUser").value):null});
-      transactionLogs.unshift({id:Date.now()+1,loanId,timestamp:dateVal+" 00:00:00",type:"OUTFLOW",lender:lenderVal,borrower:borrowerVal,category:"Principal Disbursement",method:methodVal,principal:principalVal,profit:0,total:principalVal,notes:descriptionVal?descriptionVal:"Initial Loan Disbursed",proof:proofDataUrl,assignedUserId:document.getElementById("loanAssignedUser").value?Number(document.getElementById("loanAssignedUser").value):null});
+      records.unshift({id:loanId,lender:lenderVal,name:borrowerVal,description:descriptionVal,contact:bObj?bObj.phone:document.getElementById("contact").value.trim(),panCard:bObj?bObj.pan:document.getElementById("panCard").value.trim().toUpperCase(),principal:principalVal,profit:0,paymentMethod:methodVal,proof:proofDataUrl,repaid:0,dateGiven:dateVal,isFrozen:false,assignedUserId:document.getElementById("loanAssignedUser").value?Number(document.getElementById("loanAssignedUser").value):null});
+      transactionLogs.unshift({id:Date.now()+1,loanId,timestamp:dateVal+" 00:00:00",type:"OUTFLOW",lender:lenderVal,borrower:borrowerVal,category:"Principal Disbursement",method:methodVal,principal:principalVal,profit:0,total:principalVal,notes:descriptionVal?descriptionVal:"Initial Amount Disbursed",proof:proofDataUrl,assignedUserId:document.getElementById("loanAssignedUser").value?Number(document.getElementById("loanAssignedUser").value):null});
       saveData();
       document.getElementById("loanForm").reset();
       document.getElementById("dateGiven").valueAsDate=new Date();
@@ -1141,7 +1141,7 @@
       const descriptionVal=document.getElementById("internalDescription").value.trim();
       const recordId=Date.now();
       internalRecords.unshift({id:recordId,lenderFrom:fromLender,lenderTo:toLender,description:descriptionVal,principal:principalVal,profit:profitVal,method:methodVal,dateGiven:dateVal,proof:proofDataUrl,repaid:0,isFrozen:true,assignedUserId:document.getElementById("internalAssignedUser").value?Number(document.getElementById("internalAssignedUser").value):null});
-      transactionLogs.unshift({id:Date.now()+1,loanId:recordId,timestamp:dateVal+" 00:00:00",type:"OUTFLOW",lender:fromLender,borrower:`[Internal] ${toLender}`,category:"Inter-Lender Transfer (Loan Out)",method:methodVal,principal:principalVal,profit:0,total:principalVal,notes:`Inter-lender loan to ${toLender}${descriptionVal?' — '+descriptionVal:''}`,proof:proofDataUrl,assignedUserId:document.getElementById("internalAssignedUser").value?Number(document.getElementById("internalAssignedUser").value):null});
+      transactionLogs.unshift({id:Date.now()+1,loanId:recordId,timestamp:dateVal+" 00:00:00",type:"OUTFLOW",lender:fromLender,borrower:`[Internal] ${toLender}`,category:"Inter-Lender Transfer (Amount Out)",method:methodVal,principal:principalVal,profit:0,total:principalVal,notes:`Inter-lender amount to ${toLender}${descriptionVal?' — '+descriptionVal:''}`,proof:proofDataUrl,assignedUserId:document.getElementById("internalAssignedUser").value?Number(document.getElementById("internalAssignedUser").value):null});
       saveData();
       document.getElementById("internalForm").reset();
       document.getElementById("internalProfit").value=0;
@@ -1198,7 +1198,7 @@
         document.getElementById("userTotalRepaid").textContent="₹"+sumRepaid.toLocaleString();
         document.getElementById("userTotalBalance").textContent="₹"+sumPending.toLocaleString();
         const banner=document.getElementById("userOutstandingBanner");
-        if(sumPending>0){banner.style.display="block";banner.textContent=`You have ₹${sumPending.toLocaleString()} outstanding. Click 💸 Repay on any active loan to submit.`;}
+        if(sumPending>0){banner.style.display="block";banner.textContent=`You have ₹${sumPending.toLocaleString()} outstanding. Click 💸 Repay on any active amount to submit.`;}
         else banner.style.display="none";
       }
     }
@@ -1362,14 +1362,14 @@
       if(!tbody)return;
       tbody.innerHTML="";
       const allEntries=[];
-      records.forEach(r=>{allEntries.push({type:"LOAN_RECEIVED",ts:r.dateGiven+" 00:00:00",lender:r.lender,amount:r.principal,method:r.paymentMethod,proof:r.proof,status:"Active",notes:`Loan disbursed. Balance: ₹${Math.max(0,(r.principal+r.profit+getLoanSmallProfitsTotal(r.id))-r.repaid).toLocaleString()}`});});
+      records.forEach(r=>{allEntries.push({type:"LOAN_RECEIVED",ts:r.dateGiven+" 00:00:00",lender:r.lender,amount:r.principal,method:r.paymentMethod,proof:r.proof,status:"Active",notes:`Amount disbursed. Balance: ₹${Math.max(0,(r.principal+r.profit+getLoanSmallProfitsTotal(r.id))-r.repaid).toLocaleString()}`});});
       transactionLogs.filter(t=>t.type==="REPAYMENT_REQUEST"||t.type==="INFLOW").forEach(t=>{allEntries.push({type:t.type,ts:t.timestamp,lender:t.lender,amount:t.total,method:t.method,proof:t.proof,status:t.status||t.type,notes:t.notes||""});});
       allEntries.sort((a,b)=>(b.ts||"").localeCompare(a.ts||""));
-      if(!allEntries.length){tbody.innerHTML=`<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px;">No loans or repayments yet.</td></tr>`;return;}
+      if(!allEntries.length){tbody.innerHTML=`<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px;">No amounts or repayments yet.</td></tr>`;return;}
       allEntries.forEach((e,idx)=>{
         const proofHtml=e.proof?`<img src="${e.proof}" class="proof-thumb" onclick="openImageModal('${e.proof}')" />`:"-";
         const badgeClass=e.type==="LOAN_RECEIVED"?"badge-outflow":e.status==="APPROVED"?"badge-cleared":e.status==="REJECTED"?"badge-deleted":e.type==="INFLOW"?"badge-inflow":"badge-pending-profit";
-        const label=e.type==="LOAN_RECEIVED"?"LOAN RECEIVED":e.type==="INFLOW"?"REPAID (Approved)":e.type==="REPAYMENT_REQUEST"?`REPAYMENT ${e.status}`:e.type;
+        const label=e.type==="LOAN_RECEIVED"?"AMOUNT RECEIVED":e.type==="INFLOW"?"REPAID (Approved)":e.type==="REPAYMENT_REQUEST"?`REPAYMENT ${e.status}`:e.type;
         tbody.innerHTML+=`<tr><td>${idx+1}</td><td>${e.ts}</td><td><span class="badge ${badgeClass}">${label}</span></td><td>${e.lender}</td><td>₹${e.amount.toLocaleString()}</td><td><span class="badge badge-pay">${e.method}</span></td><td>${proofHtml}</td><td class="wrap-cell">${e.notes||"-"}</td></tr>`;
       });
     }
@@ -1379,7 +1379,7 @@
       const t=transactionLogs.find(x=>x.id===transactionId);
       if(!t||t.status!=="PENDING")return alert("Not pending.");
       const loan=records.find(r=>r.id===t.loanId);
-      if(!loan)return alert("Loan no longer exists.");
+      if(!loan)return alert("Amount no longer exists.");
       const amt=Number(t.total||0);
       if(!amt||amt<=0)return alert("Invalid amount.");
       if(!confirm(`Approve ₹${amt.toLocaleString()} from ${t.borrower}?`))return;
@@ -1407,7 +1407,7 @@
 
     function openRepayModal(loanId){
       const rec=records.find(r=>r.id===loanId);
-      if(!rec)return alert("Loan not found.");
+      if(!rec)return alert("Amount not found.");
       const now=new Date();
       document.getElementById("repayLoanId").value=loanId;
       document.getElementById("repayAmount").value="";
@@ -1427,7 +1427,7 @@
       const method=document.getElementById("repayMethod").value;
       const notes=document.getElementById("repayNotes").value.trim();
       const file=document.getElementById("repayProof").files[0];
-      if(!loanId)return alert("Invalid loan.");
+      if(!loanId)return alert("Invalid amount.");
       if(amount<=0)return alert("Amount must be > 0.");
       if(!date)return alert("Date required.");
       if(!time)return alert("Time required.");
@@ -1487,7 +1487,7 @@
       const noticeEl=document.getElementById("deleteCascadeNotice");
       if(type==="EXTERNAL"){
         const linkedSpCount=smallProfits.filter(sp=>sp.loanId==id).length;
-        noticeEl.textContent=linkedSpCount>0?`⚠️ Deleting this Loan will also delete ${linkedSpCount} linked Small Profit entries.`:"";
+        noticeEl.textContent=linkedSpCount>0?`⚠️ Deleting this Amount will also delete ${linkedSpCount} linked Small Profit entries.`:"";
       }else noticeEl.textContent="";
       document.getElementById("deleteTargetId").value=id;
       document.getElementById("deleteTargetType").value=type;
@@ -1508,9 +1508,9 @@
       if(type==="EXTERNAL"){
         const rec=records.find(r=>r.id===id);
         if(rec){
-          deletedLogs.unshift({id:Date.now(),timestamp:delTimestamp,recordType:"Loan Ledger Entry",lender:rec.lender,borrower:rec.name,principal:rec.principal,profit:rec.profit+getLoanSmallProfitsTotal(rec.id),originalDate:rec.dateGiven,reason:reason});
+          deletedLogs.unshift({id:Date.now(),timestamp:delTimestamp,recordType:"Amount Ledger Entry",lender:rec.lender,borrower:rec.name,principal:rec.principal,profit:rec.profit+getLoanSmallProfitsTotal(rec.id),originalDate:rec.dateGiven,reason:reason});
           const linkedProfits=smallProfits.filter(sp=>sp.loanId==id);
-          linkedProfits.forEach((sp,index)=>{deletedLogs.unshift({id:Date.now()+index+1,timestamp:delTimestamp,recordType:"Small Profit (Auto-Deleted)",lender:sp.lender,borrower:sp.borrower,principal:0,profit:sp.amount,originalDate:sp.date,reason:`Auto-deleted with parent loan. Reason: ${reason}`});});
+          linkedProfits.forEach((sp,index)=>{deletedLogs.unshift({id:Date.now()+index+1,timestamp:delTimestamp,recordType:"Small Profit (Auto-Deleted)",lender:sp.lender,borrower:sp.borrower,principal:0,profit:sp.amount,originalDate:sp.date,reason:`Auto-deleted with parent amount. Reason: ${reason}`});});
           smallProfits=smallProfits.filter(sp=>sp.loanId!=id);
           records=records.filter(r=>r.id!==id);
         }
@@ -1523,7 +1523,7 @@
       }else if(type==="INTERNAL"){
         const ir=internalRecords.find(i=>i.id===id);
         if(ir){
-          deletedLogs.unshift({id:Date.now(),timestamp:delTimestamp,recordType:"Inter-Lender Loan",lender:ir.lenderFrom,borrower:ir.lenderTo,principal:ir.principal,profit:ir.profit,originalDate:ir.dateGiven,reason:reason});
+          deletedLogs.unshift({id:Date.now(),timestamp:delTimestamp,recordType:"Inter-Lender Amount",lender:ir.lenderFrom,borrower:ir.lenderTo,principal:ir.principal,profit:ir.profit,originalDate:ir.dateGiven,reason:reason});
           internalRecords=internalRecords.filter(i=>i.id!==id);
         }
       }else if(type==="BORROWER"){
@@ -1589,7 +1589,7 @@
         rec.repaid+=rep;
         rec.profit+=prof;
         if(rep>0||prof>0){
-          transactionLogs.unshift({id:Date.now(),loanId:id,timestamp:getCurrentTimestamp(),type:"INFLOW",lender:rec.lender,borrower:rec.name,category:"Loan Return / Profit Inflow",method:method,principal:rep,profit:prof,total:rep+prof,notes:notes||"Repayment Received",proof:proofUrl,assignedUserId:rec.assignedUserId||null});
+          transactionLogs.unshift({id:Date.now(),loanId:id,timestamp:getCurrentTimestamp(),type:"INFLOW",lender:rec.lender,borrower:rec.name,category:"Amount Return / Profit Inflow",method:method,principal:rep,profit:prof,total:rep+prof,notes:notes||"Repayment Received",proof:proofUrl,assignedUserId:rec.assignedUserId||null});
         }
         saveData();
         closeModal();
