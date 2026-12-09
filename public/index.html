@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Group Lending & Profit Tracker</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root { --bg:#f4f6f9; --card:#fff; --primary:#2563eb; --primary-hover:#1d4ed8; --success:#16a34a; --warning:#d97706; --danger:#dc2626; --text:#1e293b; --muted:#64748b; --border:#e2e8f0; --frozen-bg:#f1f5f9; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -89,8 +88,6 @@
     .info-box .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
     body.user-mode .admin-only-col { display: none; }
     body.user-mode .admin-only { display: none !important; }
-    .ocr-dropzone { border: 2px dashed #38bdf8; border-radius: 8px; padding: 24px; text-align: center; background: #f0f9ff; cursor: pointer; transition: background 0.2s; }
-    .ocr-dropzone:hover { background: #e0f2fe; }
     @media (max-width: 768px) {
       body { padding: 8px; }
       header h1 { font-size: 1.1rem; }
@@ -143,7 +140,6 @@
 
     <div class="nav-tabs">
       <button class="nav-tab active" id="tab-ledger" onclick="switchPage('ledger')">Amount Ledger</button>
-      <button class="nav-tab lender-only-tab" id="tab-upload-screenshot" onclick="switchPage('upload-screenshot')" style="display:none;">📷 Upload Screenshot</button>
       <button class="nav-tab admin-only-tab" id="tab-profit-details" onclick="switchPage('profit-details')">Profit Details</button>
       <button class="nav-tab admin-only-tab" id="tab-internal" onclick="switchPage('internal')">Inter-Lender Amounts</button>
       <button class="nav-tab admin-only-tab" id="tab-reports" onclick="switchPage('reports')">Reports & Analytics</button>
@@ -211,55 +207,6 @@
           <tbody id="ledgerBody"></tbody>
           <tfoot id="ledgerFoot"></tfoot>
         </table>
-      </div>
-    </div>
-
-    <!-- UPLOAD SCREENSHOT / OCR PAGE (LENDER ONLY) -->
-    <div id="page-upload-screenshot" class="page-section">
-      <div class="helper-banner" style="background:#e0f2fe; border-color:#7dd3fc; color:#0369a1;">
-        📷 Upload a payment screenshot. Our OCR reader will extract the details and auto-fill the disbursement form for you.
-      </div>
-
-      <div class="card form-card">
-        <h2>Step 1 — Upload Payment Screenshot</h2>
-        <div class="ocr-dropzone" id="ocrDropzone"
-             onclick="document.getElementById('ocrFileInput').click()"
-             ondragover="event.preventDefault(); this.style.background='#e0f2fe';"
-             ondragleave="this.style.background='#f0f9ff';"
-             ondrop="handleOcrDrop(event)">
-          <div style="font-size:2rem; margin-bottom:6px;">📤</div>
-          <p style="color:#0369a1; font-weight:600; font-size:0.9rem;">Click to upload or drag &amp; drop</p>
-          <p style="color:#64748b; font-size:0.78rem;">Supports JPG, PNG, WEBP</p>
-          <input type="file" id="ocrFileInput" accept="image/*" style="display:none" onchange="handleOcrFile(event)" />
-        </div>
-        <div id="ocrPreviewWrap" style="display:none; margin-top:14px; text-align:center;">
-          <img id="ocrPreviewImg" style="max-width:100%; max-height:260px; border-radius:8px; border:1px solid var(--border);" />
-          <div style="margin-top:10px;">
-            <button class="btn-primary" id="ocrScanBtn" onclick="runOcr()">🔍 Scan &amp; Extract Details</button>
-            <button class="btn-secondary" onclick="resetOcr()">Clear</button>
-          </div>
-          <p id="ocrStatus" style="margin-top:10px; font-weight:600; font-size:0.85rem;"></p>
-        </div>
-      </div>
-
-      <div class="card form-card" id="ocrResultCard" style="display:none;">
-        <h2>Step 2 — Review &amp; Confirm Auto-Filled Details</h2>
-        <p style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">OCR extracted the following. Correct anything that looks wrong, then confirm to open the disbursement form pre-filled.</p>
-        <div class="form-grid">
-          <div class="form-group"><label>Amount (₹) Detected</label><input type="number" id="ocrAmount" step="any" /></div>
-          <div class="form-group"><label>Date Detected</label><input type="date" id="ocrDate" /></div>
-          <div class="form-group"><label>Method Detected</label><input type="text" id="ocrMethod" readonly /></div>
-          <div class="form-group"><label>Reference / UTR / Notes</label><input type="text" id="ocrNotes" /></div>
-          <div class="form-group"><label>Lender Name (You)</label><input type="text" id="ocrLender" readonly /></div>
-          <div class="form-group"><label>Borrower Name (Detected / Choose)</label><select id="ocrBorrowerSelect"><option value="">-- Select Borrower --</option></select></div>
-          <div class="form-group" style="grid-column:1/-1;">
-            <label>Raw OCR Text (for verification)</label>
-            <textarea id="ocrRawText" rows="4" style="width:100%; padding:8px; border:1px solid var(--border); border-radius:5px; font-size:0.8rem; font-family:monospace; resize:vertical;"></textarea>
-          </div>
-          <div class="form-group" style="grid-column:1/-1;">
-            <button class="btn-success" style="width:100%;" onclick="confirmOcrAndOpenForm()">✅ Confirm &amp; Open Disbursement Form</button>
-          </div>
-        </div>
       </div>
     </div>
 
@@ -625,15 +572,6 @@
       return body;
     }
 
-    function isLenderUser(){
-      if(isAdmin) return false;
-      if(!currentUser || currentUser.role!=='TRANSACTION_USER') return false;
-      const norm=s=>(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
-      const uname=norm(currentUser.username);
-      if(!uname) return false;
-      return lenders.some(l=>norm(l.name)===uname);
-    }
-
     async function loadAppData(){
       const data=await api('/api/data');
       records=data.records||[];smallProfits=data.smallProfits||[];internalRecords=data.internalRecords||[];
@@ -701,17 +639,6 @@
       document.querySelectorAll('.admin-only-tab').forEach(t=>{t.style.display=isAdmin?'':'none';});
       document.querySelectorAll('.user-only-tab').forEach(t=>{t.style.display=isAdmin?'none':'';});
 
-      // Upload-screenshot tab: LENDER USERS ONLY (not admin, not plain transaction users)
-      const ocrTab=document.getElementById('tab-upload-screenshot');
-      if(ocrTab) ocrTab.style.display=isLenderUser()?'':'none';
-
-      // If a non-lender user is currently on the upload page, kick them out
-      if(!isLenderUser() && document.getElementById('page-upload-screenshot')?.classList.contains('active')){
-        if(isAdmin) alert('Please login with lender login to use the screenshot upload feature.');
-        else alert('This feature is only available to lender accounts.');
-        switchPage('ledger');
-      }
-
       const ledgerTab=document.getElementById('tab-ledger');
       if(ledgerTab) ledgerTab.textContent=isAdmin?'Amount Ledger':'My Amounts';
 
@@ -720,9 +647,8 @@
 
       if(!isAdmin){
         const active=document.querySelector('.page-section.active');
-        const userHiddenPages=['page-profit-details','page-internal','page-reports','page-logs','page-deleted-logs','page-borrowers','page-lenders','page-users','page-repayment-approvals','page-upload-screenshot'];
-        if(active&&userHiddenPages.includes(active.id)&&active.id!=='page-upload-screenshot') switchPage('ledger');
-        if(active&&active.id==='page-upload-screenshot'&&!isLenderUser()) switchPage('ledger');
+        const userHiddenPages=['page-profit-details','page-internal','page-reports','page-logs','page-deleted-logs','page-borrowers','page-lenders','page-users','page-repayment-approvals'];
+        if(active&&userHiddenPages.includes(active.id)) switchPage('ledger');
       }
 
       renderTable();
@@ -744,19 +670,12 @@
           apiToken="";sessionStorage.removeItem("lendingApiToken");
           currentUser={username:"Guest",role:"GUEST",id:null};
           isAdmin=false;records=[];smallProfits=[];internalRecords=[];lenders=[];borrowers=[];transactionLogs=[];deletedLogs=[];users=[];
-          if(typeof resetOcr==='function') resetOcr();
-          window.__ocrProofDataUrl="";
           updateAuthUI();
         }
       }
     }
 
     function switchPage(page){
-      if(page==='upload-screenshot' && !isLenderUser()){
-        if(isAdmin) alert('Please login with lender login to use the screenshot upload feature.');
-        else alert('This feature is only available to lender accounts.');
-        return;
-      }
       document.querySelectorAll(".page-section").forEach(el=>el.classList.remove("active"));
       document.querySelectorAll(".nav-tab").forEach(el=>el.classList.remove("active"));
       document.getElementById(`page-${page}`).classList.add("active");
@@ -771,7 +690,6 @@
       else if(page==="reports"){populateReportDropdowns();renderLenderReport();}
       else if(page==="internal"){populateInternalDropdowns();renderInternalTable();}
       else if(page==="profit-details"){populateSmallProfitDropdowns();renderProfitDetailsPage();}
-      else if(page==="upload-screenshot"){resetOcr();}
       else{populateDropdowns();renderTable();}
     }
 
@@ -1027,9 +945,6 @@
         const reader=new FileReader();
         reader.onload=(ev)=>saveNewLoan(lenderVal,borrowerVal,ev.target.result);
         reader.readAsDataURL(file);
-      }else if(window.__ocrProofDataUrl){
-        saveNewLoan(lenderVal,borrowerVal,window.__ocrProofDataUrl);
-        window.__ocrProofDataUrl="";
       }else saveNewLoan(lenderVal,borrowerVal,"");
     });
 
@@ -1651,7 +1566,8 @@
           <div><strong>Principal:</strong><br>₹${rec.principal.toLocaleString()}</div>
           <div><strong>Total Profit:</strong><br>₹${(rec.profit+spTotal).toLocaleString()}</div>
           <div><strong>Total Due:</strong><br>₹${totalDue.toLocaleString()}</div>
-          <div><strong>Balance:</strong><br>₹${balance.toLocaleString()}</div>
+          <div><strong>Already Repaid:</strong><br>₹${rec.repaid.toLocaleString()}</div>
+          <div style="grid-column:1/-1;"><strong>Current Balance:</strong> <span style="color:${balance>0?'var(--danger)':'var(--success)'};">₹${balance.toLocaleString()}</span></div>
         </div>`;
       document.getElementById("addRepayment").value=0;
       document.getElementById("addProfit").value=0;
@@ -1660,73 +1576,61 @@
       document.getElementById("updateModal").classList.add("open");
     }
     function closeModal(){document.getElementById("updateModal").classList.remove("open");}
-
     function saveUpdate(){
       const id=Number(document.getElementById("editId").value);
       const rec=records.find(r=>r.id===id);
       if(!rec)return;
-      const principalReceived=parseFloat(document.getElementById("addRepayment").value)||0;
-      const profitReceived=parseFloat(document.getElementById("addProfit").value)||0;
+      const rep=parseFloat(document.getElementById("addRepayment").value)||0;
+      const prof=parseFloat(document.getElementById("addProfit").value)||0;
       const method=document.getElementById("editPaymentMethod").value;
       const notes=document.getElementById("editNotes").value.trim();
       const file=document.getElementById("editPaymentProof").files[0];
-      const doSave=(proofDataUrl)=>{
-        const totalReceived=principalReceived+profitReceived;
-        if(totalReceived<=0)return alert("Enter an amount > 0.");
-        rec.repaid+=totalReceived;
-        transactionLogs.unshift({id:Date.now(),loanId:id,timestamp:getCurrentTimestamp(),type:"INFLOW",lender:rec.lender,borrower:rec.name,category:"Repayment",method,principal:principalReceived,profit:profitReceived,total:totalReceived,notes:notes||"Return recorded",proof:proofDataUrl,assignedUserId:null});
+      const finishUpdate=(proofUrl)=>{
+        rec.repaid+=rep;
+        rec.profit+=prof;
+        if(rep>0||prof>0){
+          transactionLogs.unshift({id:Date.now(),loanId:id,timestamp:getCurrentTimestamp(),type:"INFLOW",lender:rec.lender,borrower:rec.name,category:"Amount Return / Profit Inflow",method:method,principal:rep,profit:prof,total:rep+prof,notes:notes||"Repayment Received",proof:proofUrl,assignedUserId:rec.assignedUserId||null});
+        }
         saveData();
         closeModal();
       };
-      if(file){
-        const reader=new FileReader();
-        reader.onload=(ev)=>doSave(ev.target.result);
-        reader.readAsDataURL(file);
-      }else doSave("");
+      if(file){const reader=new FileReader();reader.onload=(ev)=>finishUpdate(ev.target.result);reader.readAsDataURL(file);}
+      else finishUpdate("");
     }
 
     function openInternalModal(id){
       if(!isAdmin)return alert("Admin required.");
-      const rec=internalRecords.find(r=>r.id===id);
-      if(!rec)return;
       document.getElementById("editInternalId").value=id;
       document.getElementById("addInternalRepayment").value=0;
       document.getElementById("addInternalProfit").value=0;
       document.getElementById("editInternalNotes").value="";
-      document.getElementById("editInternalProof").value="";
       document.getElementById("internalUpdateModal").classList.add("open");
     }
     function closeInternalModal(){document.getElementById("internalUpdateModal").classList.remove("open");}
-
     function saveInternalUpdate(){
       const id=Number(document.getElementById("editInternalId").value);
-      const rec=internalRecords.find(r=>r.id===id);
-      if(!rec)return;
-      const principalReceived=parseFloat(document.getElementById("addInternalRepayment").value)||0;
-      const profitReceived=parseFloat(document.getElementById("addInternalProfit").value)||0;
+      const rep=parseFloat(document.getElementById("addInternalRepayment").value)||0;
+      const prof=parseFloat(document.getElementById("addInternalProfit").value)||0;
       const method=document.getElementById("editInternalMethod").value;
       const notes=document.getElementById("editInternalNotes").value.trim();
       const file=document.getElementById("editInternalProof").files[0];
-      const doSave=(proofDataUrl)=>{
-        const totalReceived=principalReceived+profitReceived;
-        if(totalReceived<=0)return alert("Enter an amount > 0.");
-        rec.repaid+=totalReceived;
-        transactionLogs.unshift({id:Date.now(),loanId:id,timestamp:getCurrentTimestamp(),type:"INFLOW",lender:rec.lenderFrom,borrower:`[Internal] ${rec.lenderTo}`,category:"Inter-Lender Return",method,principal:principalReceived,profit:profitReceived,total:totalReceived,notes:notes||"Inter-lender return",proof:proofDataUrl,assignedUserId:null});
+      const rec=internalRecords.find(r=>r.id===id);
+      if(!rec)return;
+      const finishInternalUpdate=(proofUrl)=>{
+        rec.repaid+=rep;rec.profit+=prof;
+        if(rep>0||prof>0){transactionLogs.unshift({id:Date.now(),loanId:id,timestamp:getCurrentTimestamp(),type:"INFLOW",lender:rec.lenderFrom,borrower:`[Internal] ${rec.lenderTo}`,category:"Inter-Lender Return",method:method,principal:rep,profit:prof,total:rep+prof,notes:notes||`Return from ${rec.lenderTo}`,proof:proofUrl,assignedUserId:rec.assignedUserId||null});}
         saveData();
         closeInternalModal();
       };
-      if(file){
-        const reader=new FileReader();
-        reader.onload=(ev)=>doSave(ev.target.result);
-        reader.readAsDataURL(file);
-      }else doSave("");
+      if(file){const reader=new FileReader();reader.onload=(ev)=>finishInternalUpdate(ev.target.result);reader.readAsDataURL(file);}
+      else finishInternalUpdate("");
     }
 
     function openEditBorrowerModal(id){
       if(!isAdmin)return alert("Admin required.");
       const b=borrowers.find(item=>item.id===id);
       if(!b)return;
-      document.getElementById("editBorrowerId").value=id;
+      document.getElementById("editBorrowerId").value=b.id;
       document.getElementById("editBorrowerOldName").value=b.name;
       document.getElementById("editBName").value=b.name;
       document.getElementById("editBPan").value=b.pan||"";
@@ -1735,218 +1639,63 @@
       document.getElementById("editBorrowerModal").classList.add("open");
     }
     function closeEditBorrowerModal(){document.getElementById("editBorrowerModal").classList.remove("open");}
-
     function saveBorrowerEdit(){
       const id=Number(document.getElementById("editBorrowerId").value);
       const oldName=document.getElementById("editBorrowerOldName").value;
-      const b=borrowers.find(item=>item.id===id);
-      if(!b)return;
       const newName=document.getElementById("editBName").value.trim();
-      if(!newName)return alert("Name required.");
-      if(borrowers.some(x=>x.id!==id&&x.name.toLowerCase()===newName.toLowerCase()))return alert("Another borrower has this name.");
-      b.name=newName;
-      b.pan=document.getElementById("editBPan").value.trim().toUpperCase();
-      b.phone=document.getElementById("editBPhone").value.trim();
-      b.address=document.getElementById("editBAddress").value.trim();
-      if(oldName!==newName){
+      const b=borrowers.find(item=>item.id===id);
+      if(b){
+        b.name=newName;
+        b.pan=document.getElementById("editBPan").value.trim().toUpperCase();
+        b.phone=document.getElementById("editBPhone").value.trim();
+        b.address=document.getElementById("editBAddress").value.trim();
         records.forEach(r=>{if(r.name===oldName)r.name=newName;});
         smallProfits.forEach(sp=>{if(sp.borrower===oldName)sp.borrower=newName;});
+        saveData();
+        closeEditBorrowerModal();
       }
-      saveData();
-      closeEditBorrowerModal();
     }
 
-    function openImageModal(src){document.getElementById("previewImageLarge").src=src;document.getElementById("imageModal").classList.add("open");}
+    function openImageModal(url){document.getElementById("previewImageLarge").src=url;document.getElementById("imageModal").classList.add("open");}
     function closeImageModal(){document.getElementById("imageModal").classList.remove("open");}
 
-    /* ================= OCR SCREENSHOT READER (LENDER ONLY) ================= */
-    let ocrImageDataUrl = "";
-    let ocrRawTextValue = "";
-
-    function handleOcrDrop(event) {
-      event.preventDefault();
-      const dz = document.getElementById('ocrDropzone');
-      if (dz) dz.style.background = '#f0f9ff';
-      const file = event.dataTransfer.files?.[0];
-      if (file) processOcrFile(file);
+    function exportCSV(){
+      if(transactionLogs.length===0)return alert("No logs to export.");
+      const headers=["Timestamp","Type","Lender","Borrower","Category","Method","Principal","Profit","Total","Notes"];
+      const rows=transactionLogs.map(l=>[`"${l.timestamp}"`,`"${l.type}"`,`"${l.lender}"`,`"${l.borrower}"`,`"${l.category}"`,`"${l.method}"`,l.principal,l.profit,l.total,`"${l.notes}"`].join(","));
+      const link=document.createElement("a");
+      link.href=encodeURI("data:text/csv;charset=utf-8,"+[headers.join(","),...rows].join("\n"));
+      link.download=`transactions_${new Date().toISOString().slice(0,10)}.csv`;
+      link.click();
     }
 
-    function handleOcrFile(event) {
-      const file = event.target.files?.[0];
-      if (file) processOcrFile(file);
+    function backupJSON(){
+      const payload={lenders,borrowers,records,smallProfits,internalRecords,transactionLogs,deletedLogs,users,currentUser};
+      const link=document.createElement("a");
+      link.href="data:text/json;charset=utf-8,"+encodeURIComponent(JSON.stringify(payload,null,2));
+      link.download=`backup_${new Date().toISOString().slice(0,10)}.json`;
+      link.click();
     }
 
-    function processOcrFile(file) {
-      if (!file.type.startsWith('image/')) {
-        alert('Please upload an image file (JPG, PNG, WEBP).');
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        ocrImageDataUrl = ev.target.result;
-        document.getElementById('ocrPreviewImg').src = ocrImageDataUrl;
-        document.getElementById('ocrPreviewWrap').style.display = 'block';
-        document.getElementById('ocrResultCard').style.display = 'none';
-        document.getElementById('ocrStatus').textContent = 'Image loaded. Click "Scan & Extract Details".';
-        document.getElementById('ocrStatus').style.color = '#0369a1';
-        document.getElementById('ocrScanBtn').disabled = false;
+    function importJSON(e){
+      const file=e.target.files[0];
+      if(!file)return;
+      const reader=new FileReader();
+      reader.onload=(ev)=>{
+        try{
+          const imp=JSON.parse(ev.target.result);
+          records=imp.records||[];smallProfits=imp.smallProfits||[];internalRecords=imp.internalRecords||[];
+          lenders=imp.lenders||[];borrowers=imp.borrowers||[];transactionLogs=imp.transactionLogs||[];deletedLogs=imp.deletedLogs||[];
+          users=imp.users||users;currentUser=imp.currentUser||currentUser;isAdmin=currentUser.role==="ADMIN";
+          saveData();
+          alert("Restored successfully!");
+        }catch(err){alert("Invalid backup file.");}
       };
-      reader.readAsDataURL(file);
+      reader.readAsText(file);
     }
 
-    function resetOcr() {
-      ocrImageDataUrl = "";
-      ocrRawTextValue = "";
-      const fi = document.getElementById('ocrFileInput');
-      if (fi) fi.value = "";
-      const pw = document.getElementById('ocrPreviewWrap');
-      if (pw) pw.style.display = 'none';
-      const rc = document.getElementById('ocrResultCard');
-      if (rc) rc.style.display = 'none';
-      const st = document.getElementById('ocrStatus');
-      if (st) st.textContent = '';
-    }
-
-    async function runOcr() {
-      if (!isLenderUser()) { alert('This feature is only available to lender accounts.'); return; }
-      if (!ocrImageDataUrl) return alert('Upload an image first.');
-      if (!window.Tesseract) return alert('OCR library not loaded. Check your internet connection and refresh.');
-      const statusEl = document.getElementById('ocrStatus');
-      const scanBtn = document.getElementById('ocrScanBtn');
-      scanBtn.disabled = true;
-      statusEl.style.color = '#0369a1';
-      statusEl.textContent = '⏳ Reading screenshot... (this may take a few seconds)';
-      try {
-        const result = await Tesseract.recognize(ocrImageDataUrl, 'eng', {
-          logger: (m) => {
-            if (m.status === 'recognizing text') {
-              statusEl.textContent = `⏳ Recognizing text... ${Math.round((m.progress || 0) * 100)}%`;
-            }
-          }
-        });
-        const text = (result.data?.text || '').trim();
-        ocrRawTextValue = text;
-        if (!text) throw new Error('No readable text found in the image.');
-        statusEl.style.color = '#166534';
-        statusEl.textContent = '✓ Text extracted! Review the details below.';
-        populateOcrResult(text);
-      } catch (err) {
-        statusEl.style.color = '#dc2626';
-        statusEl.textContent = '❌ ' + (err.message || 'OCR failed.');
-      } finally {
-        scanBtn.disabled = false;
-      }
-    }
-
-    function populateOcrResult(text) {
-      const lower = text.toLowerCase();
-
-      // Amount detection
-      let amount = "";
-      const amountPatterns = [
-        /(?:₹|rs\.?|inr)\s*([0-9][0-9,]*\.?[0-9]*)/i,
-        /(?:amount|paid|sent|received|debited|credited)[^\d]{0,15}([0-9][0-9,]*\.?[0-9]*)/i,
-        /\b([0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]+)?)\b/,
-        /\b([0-9]{3,}(?:\.[0-9]+)?)\b/
-      ];
-      for (const p of amountPatterns) {
-        const m = text.match(p);
-        if (m) { amount = m[1].replace(/,/g, ''); break; }
-      }
-      document.getElementById('ocrAmount').value = amount || '';
-
-      // Date detection
-      let dateVal = "";
-      const datePatterns = [
-        /\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})\b/,
-        /\b(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})\b/,
-        /\b(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{2,4})\b/i
-      ];
-      const monthMap = { jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11 };
-      for (const p of datePatterns) {
-        const m = text.match(p);
-        if (m) {
-          let y, mo, d;
-          if (/[a-z]/i.test(m[0])) {
-            d = parseInt(m[1], 10); mo = monthMap[m[2].slice(0,3).toLowerCase()]; y = parseInt(m[3], 10);
-          } else if (m[1].length === 4) {
-            y = parseInt(m[1], 10); mo = parseInt(m[2], 10) - 1; d = parseInt(m[3], 10);
-          } else {
-            d = parseInt(m[1], 10); mo = parseInt(m[2], 10) - 1; y = parseInt(m[3], 10);
-          }
-          if (y < 100) y += 2000;
-          const dt = new Date(y, mo, d);
-          if (!isNaN(dt.getTime())) {
-            dateVal = dt.toISOString().slice(0, 10);
-          }
-          break;
-        }
-      }
-      document.getElementById('ocrDate').value = dateVal || new Date().toISOString().slice(0,10);
-
-      // Method detection
-      let method = 'Other';
-      if (/(gpay|google\s*pay|phonepe|phone\s*pe|upi|paytm|bhim|amazon\s*pay)/i.test(text)) method = 'UPI';
-      else if (/(neft|imps|rtgs|bank\s*transfer|a\/c|account)/i.test(text)) method = 'Bank Transfer';
-      else if (/(cash)/i.test(text)) method = 'Cash';
-      document.getElementById('ocrMethod').value = method;
-
-      // Reference / UTR
-      let ref = '';
-      const utrMatch = text.match(/\b(?:utr|ref(?:erence)?(?:\s*no)?|txn(?:\s*id)?|transaction\s*id)[:\s#]*([A-Za-z0-9]{6,})/i);
-      if (utrMatch) ref = utrMatch[1];
-      document.getElementById('ocrNotes').value = ref;
-
-      // Lender = current logged-in user
-      document.getElementById('ocrLender').value = currentUser.username || '';
-
-      // Borrower select
-      const bSel = document.getElementById('ocrBorrowerSelect');
-      bSel.innerHTML = '<option value="">-- Select Borrower --</option>';
-      [...borrowers].sort((a,b)=>a.name.localeCompare(b.name)).forEach(b => {
-        bSel.add(new Option(b.name, b.name));
-      });
-      const foundBorrower = borrowers.find(b => {
-        const first = b.name.split(/\s+/)[0];
-        return new RegExp(first, 'i').test(text) || lower.includes(b.name.toLowerCase());
-      });
-      if (foundBorrower) bSel.value = foundBorrower.name;
-
-      // Raw text
-      document.getElementById('ocrRawText').value = text;
-
-      document.getElementById('ocrResultCard').style.display = 'block';
-    }
-
-    function confirmOcrAndOpenForm() {
-      if (!isLenderUser()) { alert('This feature is only available to lender accounts.'); return; }
-      const borrower = document.getElementById('ocrBorrowerSelect').value;
-      if (!borrower) return alert('Please select a borrower.');
-      const amount = document.getElementById('ocrAmount').value;
-      if (!amount || Number(amount) <= 0) return alert('Please enter a valid amount.');
-      const date = document.getElementById('ocrDate').value || new Date().toISOString().slice(0,10);
-      const method = document.getElementById('ocrMethod').value || 'UPI';
-      const notes = document.getElementById('ocrNotes').value || '';
-
-      switchPage('ledger');
-
-      const lenderSelect = document.getElementById('lenderSelect');
-      const matchedLender = lenders.find(l => l.name.toLowerCase() === (currentUser.username||'').toLowerCase())
-                         || lenders.find(l => (currentUser.username||'').toLowerCase().includes(l.name.toLowerCase()));
-      if (matchedLender) lenderSelect.value = matchedLender.name;
-
-      document.getElementById('borrowerSelect').value = borrower;
-      onBorrowerSelectChange();
-      document.getElementById('principal').value = amount;
-      const pm = document.getElementById('paymentMethod');
-      if ([...pm.options].some(o => o.value === method)) pm.value = method;
-      document.getElementById('dateGiven').value = date;
-      document.getElementById('loanDescription').value = notes ? `Auto-filled from screenshot. Ref: ${notes}` : 'Auto-filled from screenshot';
-
-      window.__ocrProofDataUrl = ocrImageDataUrl;
-
-      alert('✓ Details filled into the disbursement form. Review and submit.');
-    }
+    (async()=>{try{if(apiToken){const me=await api('/api/auth/me');currentUser=me.user;isAdmin=currentUser.role==='ADMIN';await loadAppData();}else updateAuthUI();}
+      catch(e){sessionStorage.removeItem('lendingApiToken');apiToken='';updateAuthUI();}})();
   </script>
 </body>
 </html>
