@@ -1,333 +1,226 @@
-// server.js
 import 'dotenv/config';
 import express from 'express';
 import helmet from 'helmet';
-import crypto from 'crypto';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import cors from 'cors';
 import pg from 'pg';
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const { Pool } = pg;
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
-const app = express();
-const PORT = process.env.PORT || 3000;
-
-// ---------- Neon connection ----------
-if (!process.env.DATABASE_URL) {
-  console.error('FATAL: DATABASE_URL is not set. Add it in Render Environment Variables.');
+if (!process.env.DATABASE_URL || !process.env.JWT_SECRET || !process.env.ADMIN_PASSWORD) {
+  console.error('Missing DATABASE_URL, JWT_SECRET or ADMIN_PASSWORD environment variable.');
   process.exit(1);
 }
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: { rejectUnauthorized: false } // Neon requires SSL
+  ssl: process.env.DATABASE_URL.includes('localhost') ? false : { rejectUnauthorized: false },
+  max: 5
 });
 
-// ---------- Security ----------
-app.use(
-  helmet({
-    contentSecurityPolicy: {
-      directives: {
-        defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", "'unsafe-inline'", 'https://cdnjs.cloudflare.com', 'https://cdn.jsdelivr.net'],
-        styleSrc: ["'self'", "'unsafe-inline'"],
-        imgSrc: ["'self'", 'data:', 'blob:'],
-        connectSrc: ["'self'", 'https://cdn.jsdelivr.net', 'https://cdnjs.cloudflare.com'],
-        workerSrc: ["'self'", 'blob:', 'https://cdn.jsdelivr.net'],
-        fontSrc: ["'self'", 'data:'],
-        objectSrc: ["'none'"],
-        baseUri: ["'self'"]
-      }
-    },
-    crossOriginEmbedderPolicy: false
-  })
-);
+const app = express();
+app.use(helmet({ contentSecurityPolicy: false }));
+app.use(cors());
+app.use(express.json({ limit: '15mb' }));
+app.use(express.static(path.join(__dirname, 'public')));
 
-app.use(express.json({ limit: '50mb' }));
-app.use(express.static(__dirname));
+const resources = ['records', 'smallProfits', 'internalRecords', 'lenders', 'borrowers', 'transactionLogs', 'deletedLogs'];
+const safeUser = u => ({ id: Number(u.id), username: u.username, role: u.role, isFrozen: u.is_frozen });
 
-// ---------- Helpers ----------
-function hashPassword(password) {
-  const salt = crypto.randomBytes(16).toString('hex');
-  const hash = crypto.scryptSync(password, salt, 64).toString('hex');
-  return `${salt}:${hash}`;
-}
-
-function verifyPassword(password, stored) {
-  if (!stored || typeof stored !== 'string') return false;
-  const [salt, hash] = stored.split(':');
-  if (!salt || !hash) return false;
-  const test = crypto.scryptSync(password, salt, 64).toString('hex');
-  const a = Buffer.from(hash, 'hex');
-  const b = Buffer.from(test, 'hex');
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
-}
-
-const sessions = new Map();
-
-function newToken() {
-  return crypto.randomBytes(32).toString('hex');
-}
-
-function publicUser(u) {
-  return { id: u.id, username: u.username, role: u.role, isFrozen: !!u.is_frozen };
-}
-
-// ---------- DB init ----------
-async function initDb() {
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS app_data (
-      key TEXT PRIMARY KEY,
-      value JSONB NOT NULL
-    );
-  `);
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS users (
-      id BIGINT PRIMARY KEY,
-      username TEXT UNIQUE NOT NULL,
-      password_hash TEXT NOT NULL,
-      role TEXT NOT NULL CHECK (role IN ('ADMIN', 'TRANSACTION_USER')),
-      is_frozen BOOLEAN NOT NULL DEFAULT FALSE,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-  `);
-
-  const keys = ['records', 'smallProfits', 'internalRecords', 'lenders', 'borrowers', 'transactionLogs', 'deletedLogs'];
-  for (const k of keys) {
-    await pool.query(
-      `INSERT INTO app_data (key, value) VALUES ($1, '[]'::jsonb) ON CONFLICT (key) DO NOTHING`,
-      [k]
-    );
-  }
-
-  const admin = await pool.query(`SELECT id FROM users WHERE username = 'admin'`);
-  if (admin.rowCount === 0) {
-    await pool.query(
-      `INSERT INTO users (id, username, password_hash, role, is_frozen) VALUES ($1, $2, $3, $4, $5)`,
-      [Date.now(), 'admin', hashPassword('admin123'), 'ADMIN', false]
-    );
-    console.log('Seeded admin / admin123 — change it in User Management.');
+async function init() {
+  await pool.query(fs.readFileSync(path.join(__dirname, 'db/schema.sql'), 'utf8'));
+  const username = process.env.ADMIN_USERNAME || 'admin';
+  const exists = await pool.query('SELECT id FROM app_users WHERE username=$1', [username]);
+  if (!exists.rowCount) {
+    const hash = await bcrypt.hash(process.env.ADMIN_PASSWORD, 12);
+    await pool.query("INSERT INTO app_users(username,password_hash,role,is_frozen) VALUES($1,$2,'ADMIN',false)", [username, hash]);
+    console.log(`Initial admin account created: ${username}`);
   }
 }
 
-async function loadAppData() {
-  const keys = ['records', 'smallProfits', 'internalRecords', 'lenders', 'borrowers', 'transactionLogs', 'deletedLogs'];
-  const result = {};
-  const rows = await pool.query(`SELECT key, value FROM app_data WHERE key = ANY($1)`, [keys]);
-  for (const k of keys) {
-    const row = rows.rows.find(r => r.key === k);
-    result[k] = row ? row.value : [];
-  }
-  return result;
+function auth(req, res, next) {
+  const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  try { req.user = jwt.verify(token, process.env.JWT_SECRET); next(); }
+  catch { res.status(401).json({ error: 'Please log in again.' }); }
 }
 
-async function saveAppData(data) {
-  const keys = ['records', 'smallProfits', 'internalRecords', 'lenders', 'borrowers', 'transactionLogs', 'deletedLogs'];
-  for (const k of keys) {
-    if (Array.isArray(data[k])) {
-      await pool.query(
-        `UPDATE app_data SET value = $1::jsonb WHERE key = $2`,
-        [JSON.stringify(data[k]), k]
-      );
-    }
-  }
-}
+const adminOnly = (req, res, next) =>
+  req.user.role === 'ADMIN' ? next() : res.status(403).json({ error: 'Admin permission required.' });
 
-// ---------- Middleware ----------
-function authOptional(req, res, next) {
-  const header = req.headers.authorization || '';
-  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
-  req.user = null;
-  req.token = token || null;
-  if (token && sessions.has(token)) req.user = sessions.get(token);
-  next();
-}
+app.get('/api/health', (_req, res) => res.json({ ok: true }));
 
-function requireAuth(req, res, next) {
-  if (!req.user) return res.status(401).json({ error: 'Not authenticated' });
-  next();
-}
+app.post('/api/auth/login', async (req, res) => {
+  const { username, password } = req.body || {};
+  const q = await pool.query('SELECT * FROM app_users WHERE lower(username)=lower($1)', [String(username || '')]);
+  const u = q.rows[0];
+  if (!u || u.is_frozen || !(await bcrypt.compare(String(password || ''), u.password_hash)))
+    return res.status(401).json({ error: 'Invalid username/password or account frozen.' });
+  const token = jwt.sign({ id: Number(u.id), username: u.username, role: u.role }, process.env.JWT_SECRET, { expiresIn: '12h' });
+  res.json({ token, user: safeUser(u) });
+});
 
-function requireAdmin(req, res, next) {
-  if (!req.user) return res.status(401).json({ error: 'Not authenticated' });
-  if (req.user.role !== 'ADMIN') return res.status(403).json({ error: 'Admin privileges required' });
-  next();
-}
+app.get('/api/auth/me', auth, async (req, res) => {
+  const q = await pool.query('SELECT * FROM app_users WHERE id=$1', [req.user.id]);
+  if (!q.rowCount || q.rows[0].is_frozen) return res.status(401).json({ error: 'Account unavailable.' });
+  res.json({ user: safeUser(q.rows[0]) });
+});
 
-// ---------- Auth ----------
-app.post('/api/auth/login', async (req, res, next) => {
+app.get('/api/users', auth, adminOnly, async (_req, res) => {
+  const q = await pool.query('SELECT * FROM app_users ORDER BY id');
+  res.json(q.rows.map(safeUser));
+});
+
+app.post('/api/users', auth, adminOnly, async (req, res) => {
+  const { username, password, role } = req.body || {};
+  if (!username?.trim() || !password || password.length < 8 || !['ADMIN', 'TRANSACTION_USER'].includes(role))
+    return res.status(400).json({ error: 'Enter username, password (at least 8 characters), and a valid role.' });
   try {
-    const { username, password } = req.body || {};
-    if (!username || !password) return res.status(400).json({ error: 'Username and password required' });
-
-    const result = await pool.query(`SELECT * FROM users WHERE LOWER(username) = LOWER($1)`, [username]);
-    const user = result.rows[0];
-    if (!user) return res.status(401).json({ error: 'Invalid credentials' });
-    if (user.is_frozen) return res.status(403).json({ error: 'Account is frozen' });
-    if (!verifyPassword(password, user.password_hash)) {
-      return res.status(401).json({ error: 'Invalid credentials' });
-    }
-
-    const token = newToken();
-    sessions.set(token, { userId: user.id, username: user.username, role: user.role, createdAt: Date.now() });
-
-    res.json({ token, user: publicUser(user) });
-  } catch (err) { next(err); }
+    const hash = await bcrypt.hash(password, 12);
+    const q = await pool.query("INSERT INTO app_users(username,password_hash,role,is_frozen) VALUES($1,$2,$3,false) RETURNING *", [username.trim(), hash, role]);
+    res.status(201).json(safeUser(q.rows[0]));
+  } catch (e) {
+    if (e.code === '23505') return res.status(409).json({ error: 'Username already exists.' });
+    throw e;
+  }
 });
 
-app.post('/api/auth/logout', (req, res) => {
-  if (req.token) sessions.delete(req.token);
+app.patch('/api/users/:id', auth, adminOnly, async (req, res) => {
+  const { isFrozen, password } = req.body || {};
+  const usernameGuard = process.env.ADMIN_USERNAME || 'admin';
+  if (password !== undefined) {
+    if (typeof password !== 'string' || password.length < 8)
+      return res.status(400).json({ error: 'Password must be at least 8 characters.' });
+    const hash = await bcrypt.hash(password, 12);
+    const r = await pool.query('UPDATE app_users SET password_hash=$1 WHERE id=$2 AND username<>$3 RETURNING id', [hash, req.params.id, usernameGuard]);
+    if (!r.rowCount) return res.status(404).json({ error: 'User not found or protected admin account.' });
+  }
+  if (isFrozen !== undefined) {
+    const r = await pool.query('UPDATE app_users SET is_frozen=$1 WHERE id=$2 AND username<>$3 RETURNING id', [!!isFrozen, req.params.id, usernameGuard]);
+    if (!r.rowCount) return res.status(404).json({ error: 'User not found or protected admin account.' });
+  }
+  const q = await pool.query('SELECT * FROM app_users WHERE id=$1', [req.params.id]);
+  if (!q.rowCount) return res.status(404).json({ error: 'User not found.' });
+  res.json(safeUser(q.rows[0]));
+});
+
+app.delete('/api/users/:id', auth, adminOnly, async (req, res) => {
+  const q = await pool.query('DELETE FROM app_users WHERE id=$1 AND username<>$2 RETURNING id', [req.params.id, process.env.ADMIN_USERNAME || 'admin']);
+  if (!q.rowCount) return res.status(404).json({ error: 'User not found or protected admin account.' });
   res.json({ ok: true });
 });
 
-// ---------- Data ----------
-app.get('/api/data', authOptional, async (req, res, next) => {
+app.post('/api/repayment-request', auth, async (req, res) => {
   try {
-    const data = await loadAppData();
-    const users = await pool.query(`SELECT id, username, role, is_frozen FROM users`);
-    res.json({ ...data, users: users.rows.map(publicUser) });
-  } catch (err) { next(err); }
-});
-
-app.put('/api/data', requireAdmin, async (req, res, next) => {
-  try {
-    await saveAppData(req.body || {});
-    res.json({ ok: true });
-  } catch (err) { next(err); }
-});
-
-// ---------- Users ----------
-app.get('/api/users', authOptional, async (req, res, next) => {
-  try {
-    const result = await pool.query(`SELECT id, username, role, is_frozen FROM users ORDER BY id`);
-    res.json(result.rows.map(publicUser));
-  } catch (err) { next(err); }
-});
-
-app.post('/api/users', requireAdmin, async (req, res, next) => {
-  try {
-    const { username, password, role } = req.body || {};
-    if (!username || !password) return res.status(400).json({ error: 'Username and password required' });
-    if (String(password).length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters' });
-    if (!['ADMIN', 'TRANSACTION_USER'].includes(role)) return res.status(400).json({ error: 'Invalid role' });
-
-    const exists = await pool.query(`SELECT 1 FROM users WHERE LOWER(username) = LOWER($1)`, [username]);
-    if (exists.rowCount > 0) return res.status(409).json({ error: 'Username already exists' });
-
-    const result = await pool.query(
-      `INSERT INTO users (id, username, password_hash, role, is_frozen) VALUES ($1, $2, $3, $4, false) RETURNING id, username, role, is_frozen`,
-      [Date.now(), username, hashPassword(String(password)), role]
-    );
-    res.json(publicUser(result.rows[0]));
-  } catch (err) { next(err); }
-});
-
-app.patch('/api/users/:id', requireAdmin, async (req, res, next) => {
-  try {
-    const id = Number(req.params.id);
-    const { password, isFrozen, role } = req.body || {};
-
-    const existing = await pool.query(`SELECT * FROM users WHERE id = $1`, [id]);
-    const user = existing.rows[0];
-    if (!user) return res.status(404).json({ error: 'User not found' });
-
-    if (typeof password === 'string' && password.length > 0) {
-      if (password.length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters' });
-      await pool.query(`UPDATE users SET password_hash = $1 WHERE id = $2`, [hashPassword(password), id]);
-    }
-    if (typeof isFrozen === 'boolean') {
-      await pool.query(`UPDATE users SET is_frozen = $1 WHERE id = $2`, [isFrozen, id]);
-    }
-    if (typeof role === 'string') {
-      if (!['ADMIN', 'TRANSACTION_USER'].includes(role)) return res.status(400).json({ error: 'Invalid role' });
-      if (user.role === 'ADMIN' && role !== 'ADMIN') {
-        const admins = await pool.query(`SELECT 1 FROM users WHERE role = 'ADMIN' AND is_frozen = false AND id <> $1`, [id]);
-        if (admins.rowCount === 0) return res.status(400).json({ error: 'Cannot demote the last admin' });
-      }
-      await pool.query(`UPDATE users SET role = $1 WHERE id = $2`, [role, id]);
-    }
-
-    const updated = await pool.query(`SELECT id, username, role, is_frozen FROM users WHERE id = $1`, [id]);
-    res.json(publicUser(updated.rows[0]));
-  } catch (err) { next(err); }
-});
-
-app.delete('/api/users/:id', requireAdmin, async (req, res, next) => {
-  try {
-    const id = Number(req.params.id);
-    const existing = await pool.query(`SELECT username FROM users WHERE id = $1`, [id]);
-    if (existing.rowCount === 0) return res.status(404).json({ error: 'User not found' });
-    if (existing.rows[0].username === 'admin') return res.status(400).json({ error: 'Cannot delete the admin account' });
-
-    await pool.query(`DELETE FROM users WHERE id = $1`, [id]);
-    for (const [t, s] of sessions) if (s.userId === id) sessions.delete(t);
-    res.json({ ok: true });
-  } catch (err) { next(err); }
-});
-
-// ---------- Repayment request ----------
-app.post('/api/repayment-request', requireAuth, async (req, res, next) => {
-  try {
+    if (req.user.role === 'ADMIN') return res.status(400).json({ error: 'Admins use the direct return modal.' });
     const { loanId, amount, date, time, method, notes, proof } = req.body || {};
-    if (!loanId || !amount || !date || !time) return res.status(400).json({ error: 'Missing required fields' });
-    if (Number(amount) <= 0) return res.status(400).json({ error: 'Amount must be > 0' });
+    const amt = Number(amount);
+    if (!loanId || !Number.isFinite(amt) || amt <= 0) return res.status(400).json({ error: 'Invalid amount.' });
+    if (!date || !time) return res.status(400).json({ error: 'Date and time required.' });
+    if (!proof || typeof proof !== 'string') return res.status(400).json({ error: 'Payment proof required.' });
 
-    const data = await loadAppData();
-    const loan = data.records.find(r => r.id === Number(loanId));
-    if (!loan) return res.status(404).json({ error: 'Loan not found' });
+    const loanQ = await pool.query("SELECT data FROM app_data WHERE resource='records' AND id=$1 AND assigned_user_id=$2", [loanId, req.user.id]);
+    if (!loanQ.rowCount) return res.status(403).json({ error: 'Loan not found or not assigned to you.' });
+    const loan = loanQ.rows[0].data;
 
-    const log = {
-      id: Date.now(),
-      loanId: Number(loanId),
-      timestamp: `${date} ${time}:00`,
-      type: 'REPAYMENT_REQUEST',
-      lender: loan.lender,
-      borrower: loan.name,
-      category: 'Repayment Request',
-      method: method || 'UPI',
-      principal: 0,
-      profit: 0,
-      total: Number(amount),
-      notes: notes || '',
-      proof: proof || '',
-      status: 'PENDING',
-      submittedAt: new Date().toISOString(),
-      submittedBy: req.user.username,
-      assignedUserId: null
+    const newId = Date.now();
+    const timestamp = `${date} ${time}:00`;
+    const pendingEntry = {
+      id: newId, loanId: Number(loanId), timestamp, type: 'REPAYMENT_REQUEST', status: 'PENDING',
+      lender: loan.lender, borrower: loan.name, category: 'Repayment Request (Pending Approval)',
+      method, principal: amt, profit: 0, total: amt,
+      notes: notes || 'Repayment submitted by borrower', proof,
+      assignedUserId: Number(req.user.id), submittedBy: req.user.username,
+      submittedAt: new Date().toISOString()
     };
 
-    data.transactionLogs.unshift(log);
-    await pool.query(
-      `UPDATE app_data SET value = $1::jsonb WHERE key = 'transactionLogs'`,
-      [JSON.stringify(data.transactionLogs)]
-    );
-    res.json(log);
-  } catch (err) { next(err); }
+    await pool.query("INSERT INTO app_data(resource,id,assigned_user_id,data,updated_at) VALUES('transactionLogs',$1,$2,$3,NOW())", [newId, Number(req.user.id), pendingEntry]);
+    res.json({ ok: true, id: newId });
+  } catch (e) { console.error(e); res.status(500).json({ error: 'Could not submit repayment.' }); }
 });
 
-// ---------- Frontend ----------
-app.get('*', (req, res, next) => {
-  if (req.path.startsWith('/api/')) return next();
-  res.sendFile(path.join(__dirname, 'index.html'));
+app.get('/api/data', auth, async (req, res) => {
+  const out = Object.fromEntries(resources.map(r => [r, []]));
+  const q = req.user.role === 'ADMIN'
+    ? await pool.query('SELECT resource,data FROM app_data ORDER BY id')
+    : await pool.query('SELECT resource,data FROM app_data WHERE assigned_user_id=$1 ORDER BY id', [req.user.id]);
+  for (const row of q.rows) out[row.resource].push(row.data);
+  if (req.user.role === 'ADMIN') {
+    const u = await pool.query('SELECT * FROM app_users ORDER BY id');
+    out.users = u.rows.map(safeUser);
+  } else {
+    const loanNames = new Set(out.records.map(x => x.lender));
+    const borrowerNames = new Set(out.records.map(x => x.name));
+    out.internalRecords.forEach(x => { loanNames.add(x.lenderFrom); loanNames.add(x.lenderTo); });
+    out.smallProfits.forEach(x => { borrowerNames.add(x.borrower); loanNames.add(x.lender); });
+    const related = await pool.query("SELECT resource,data FROM app_data WHERE resource IN ('lenders','borrowers')");
+    for (const row of related.rows) {
+      if (row.resource === 'lenders' && loanNames.has(row.data.name)) out.lenders.push(row.data);
+      if (row.resource === 'borrowers' && borrowerNames.has(row.data.name)) out.borrowers.push(row.data);
+    }
+    out.users = [];
+  }
+  res.json(out);
 });
 
-// ---------- Error handler ----------
-app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(500).json({ error: err.message || 'Internal server error' });
+app.put('/api/data', auth, async (req, res) => {
+  if (req.user.role !== 'ADMIN') return res.status(403).json({ error: 'Transaction users have view-only access.' });
+  const payload = req.body || {};
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const borrowerLinkMap = new Map();
+    if (Array.isArray(payload.borrowers)) {
+      for (const b of payload.borrowers) {
+        if (b && b.name && b.linkedUsername) borrowerLinkMap.set(b.name, b.linkedUsername);
+      }
+    }
+    const existingBorrowers = await client.query("SELECT data FROM app_data WHERE resource='borrowers'");
+    for (const r of existingBorrowers.rows) {
+      if (r.data && r.data.name && r.data.linkedUsername && !borrowerLinkMap.has(r.data.name)) {
+        borrowerLinkMap.set(r.data.name, r.data.linkedUsername);
+      }
+    }
+
+    for (const resource of resources) {
+      const rows = Array.isArray(payload[resource]) ? payload[resource] : [];
+      const ids = rows.map(x => Number(x.id)).filter(Number.isFinite);
+      if (ids.length) await client.query('DELETE FROM app_data WHERE resource=$1 AND NOT (id = ANY($2::bigint[]))', [resource, ids]);
+      else await client.query('DELETE FROM app_data WHERE resource=$1', [resource]);
+
+      for (const item of rows) {
+        if (!item || !Number.isFinite(Number(item.id))) continue;
+        let assigned = item.assignedUserId ? Number(item.assignedUserId) : null;
+        if (!assigned && resource === 'records' && item.name && borrowerLinkMap.has(item.name)) {
+          const linkedUsername = borrowerLinkMap.get(item.name);
+          const uq = await client.query("SELECT id FROM app_users WHERE username=$1 AND role='TRANSACTION_USER' AND is_frozen=false", [linkedUsername]);
+          if (uq.rowCount) assigned = Number(uq.rows[0].id);
+        }
+        if (assigned) {
+          const valid = await client.query("SELECT id FROM app_users WHERE id=$1 AND role='TRANSACTION_USER' AND is_frozen=false", [assigned]);
+          if (!valid.rowCount) assigned = null;
+        }
+        await client.query(
+          `INSERT INTO app_data(resource,id,assigned_user_id,data,updated_at) VALUES($1,$2,$3,$4,NOW())
+           ON CONFLICT(resource,id) DO UPDATE SET assigned_user_id=EXCLUDED.assigned_user_id, data=EXCLUDED.data, updated_at=NOW()`,
+          [resource, Number(item.id), assigned, item]
+        );
+      }
+    }
+    await client.query('COMMIT');
+    res.json({ ok: true });
+  } catch (e) {
+    await client.query('ROLLBACK');
+    console.error(e);
+    res.status(500).json({ error: 'Could not save records.' });
+  } finally { client.release(); }
 });
 
-// ---------- Start ----------
-initDb()
-  .then(() => {
-    app.listen(PORT, '0.0.0.0', () => {
-      console.log(`Listening on port ${PORT}`);
-      console.log('Default admin: admin / admin123');
-    });
-  })
-  .catch((err) => {
-    console.error('DB init failed:', err);
-    process.exit(1);
-  });
+app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
+
+const port = process.env.PORT || 10000;
+init().then(() => app.listen(port, () => console.log(`Server listening on ${port}`))).catch(e => { console.error(e); process.exit(1); });
